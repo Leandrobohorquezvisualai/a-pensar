@@ -12765,7 +12765,7 @@ TOASTH.f = (t) => {
 };
 
 /* ===== actualización automática en cada cambio de pantalla o checkpoint ===== */
-const BUILD_ID = '292'; let updChk = 0, updBusy = false;
+const BUILD_ID = '293'; let updChk = 0, updBusy = false;
 window.autoUpd = async function (why) {
   if (updBusy || Date.now() - updChk < 15000 || location.protocol === 'file:' || BUILD_ID.indexOf('BUILD') >= 0) return; updChk = Date.now();
   try {
@@ -18757,7 +18757,7 @@ function cytEnd(done) {
 /* el objetivo del paso, para la flecha amarilla y el círculo del suelo */
 function cytTarget() {
   if (!CYT.on || CY.mis) return null; const st = CYT_STEPS[CYT.i], pl = CY.pl; if (!st || !st.go || pl.car) return null;
-  if (st.go === 'car') { if (!CYT.car || !CY.loans.includes(CYT.car)) { let b = null, bd = 1e9; for (const c of CY.loans) { if (c.tmp) continue; const d = Math.hypot(c.x - pl.x, c.y - pl.y); if (d < bd) { bd = d; b = c; } } CYT.car = b; } const c = CYT.car; return c ? { x: c.x, y: c.y, r: 70, veh: 1 } : null; }
+  if (st.go === 'car') { if (!CYT.car || !CY.loans.includes(CYT.car)) { let b = null, bd = 1e9; for (const c of CY.loans) { if (c.tmp || c.type === 'moto') continue; const d = Math.hypot(c.x - pl.x, c.y - pl.y); if (d < bd) { bd = d; b = c; } } CYT.car = b; } const c = CYT.car; return c ? { x: c.x, y: c.y, r: 70, veh: 1 } : null; }
   if (st.go === 'npc') { let b = null, bd = 1e9; for (const n of CY.npcs) { const d = Math.hypot(n.x - pl.x, n.y - pl.y); if (d < bd) { bd = d; b = n; } } return b ? { x: b.x, y: b.y, r: 60 } : null; }
   return null;
 }
@@ -18798,6 +18798,57 @@ window.__cyt = CYT;
       if (typeof MAP !== 'undefined' && MAP !== 'world') { toast('Primero vuelve al mundo para salir a la ciudad.', { force: true }); return; }
       if (typeof babyBusy === 'function' && babyBusy()) { babyNag(); return; }
       setTimeout(() => { try { cityOpen(); } catch (e) { reportErr(e); } }, 120); }; } catch (e) { reportErr(e); } }; }
+
+/* ===== v293: MOTOS en la ciudad =====
+   · Motos de préstamo junto a varios parqueaderos de carros (se suben y se bajan igual que los carros).
+   · Son más rápidas, giran mejor y gastan la mitad de gasolina; el hermano va atrás de parrillero.
+   · También pasan motos por la calle. No sirven para las misiones de taxi o bus. */
+CY_VEH.moto = { n: 'Moto', L: 64, W: 26, v: 390, col: '#e5483a' };
+const CY_MCOL = ['#e5483a', '#2f7cf6', '#3f9a4a', '#9a4fc0', '#f29e4c', '#14142a', '#12947f'];
+/* parquear motos al lado de algunos carros de préstamo */
+{ const _b6 = cyBuild; cyBuild = function () { const first = !CY.blocks; _b6.apply(this, arguments); if (!first) return; try { cyMotoPark(); } catch (e) { reportErr(e); } }; }
+function cyMotoPark() {
+  const cars = CY.loans.filter(c => (c.type === 'carro' || c.type === 'taxi' || c.type === 'van') && !c.tmp); let n = 0;
+  const home = cars.reduce((b, c) => (!b || Math.hypot(c.x - CY.HOME.x, c.y - CY.HOME.y) < Math.hypot(b.x - CY.HOME.x, b.y - CY.HOME.y)) ? c : b, null);
+  cars.forEach((c, k) => { const V = CY_VEH[c.type], cs = Math.cos(c.a), sn = Math.sin(c.a);
+    const cand = [[-sn, cs, V.W / 2 + 40], [sn, -cs, V.W / 2 + 40], [cs, sn, V.L / 2 + 62], [-cs, -sn, V.L / 2 + 62]];
+    for (const [ux, uy, d] of cand) { const x = c.x + ux * d, y = c.y + uy * d; if (!cyBlockAt(x, y)) continue;
+      const a = c.a, ok = [-1, 0, 1].every(s => { const o = { x: x + Math.cos(a) * 24 * s, y: y + Math.sin(a) * 24 * s }; return !cyPush(o, 24); });
+      if (!ok || CY.loans.some(q => Math.hypot(q.x - x, q.y - y) < 80) || Math.hypot(CY.HOME.x - x, CY.HOME.y - y) < 70) continue;
+      CY.loans.push({ type: 'moto', col: CY_MCOL[n % CY_MCOL.length], x, y, a, hx: x, hy: y, ha: a, v: 0 }); n++; break; } });
+  CY.motoN = n;
+}
+/* dibujo: moto vista desde arriba, con piloto (y parrillero) cuando alguien la maneja */
+function cyMotoDraw(g, c) {
+  const col = c.col || '#e5483a', R = (x, y, w, h, r) => { g.beginPath(); g.roundRect(x, y, w, h, r); };
+  g.save(); g.translate(c.x, c.y);
+  g.save(); g.translate(4, 6); g.rotate(c.a); g.fillStyle = 'rgba(20,20,42,.25)'; R(-30, -9, 60, 18, 9); g.fill(); g.restore();
+  g.rotate(c.a); g.strokeStyle = CY_K; g.lineWidth = 2.5;
+  g.fillStyle = CY_K; R(14, -4.5, 18, 9, 4); g.fill(); R(-32, -5, 19, 10, 4); g.fill();
+  g.fillStyle = col; R(-20, -8, 36, 16, 7); g.fill(); g.stroke();
+  g.fillStyle = cyShade(col, .7); R(-14, -5, 16, 10, 4); g.fill();
+  g.strokeStyle = CY_K; g.lineWidth = 3.5; g.lineCap = 'round'; g.beginPath(); g.moveTo(15, -13); g.lineTo(15, 13); g.stroke(); g.lineCap = 'butt';
+  g.fillStyle = '#ffe98a'; g.beginPath(); g.arc(21, 0, 4, 0, 7); g.fill(); g.lineWidth = 2; g.stroke();
+  g.fillStyle = '#c0392b'; g.fillRect(-23, -3, 3, 6);
+  g.restore();
+  const pl = CY.pl, mine = pl.car === c, rd = mine ? cyMotoMe() : c.rd;
+  if (rd) { if (mine && CY.bro && CY.bro.in) { const b = DEF(cyBroId()); if (b) cyKidDraw(g, c.x - Math.cos(c.a) * 14, c.y - Math.sin(c.a) * 14, c.a, { shirt: b.shirt, hair: b.hair, skin: b.skin, shoes: b.shoes || b.skin2, hat: '#fbf8f1' }, 0, .95); }
+    cyKidDraw(g, c.x + Math.cos(c.a) * 2, c.y + Math.sin(c.a) * 2, c.a, rd, 0, 1); }
+}
+function cyMotoMe() { const d = DEF(S.char) || KIDDEF[0]; return { shirt: d.shirt, hair: d.hair, skin: d.skin, shoes: d.shoes || d.skin2, hat: '#ffd23f' }; }
+{ const _cd6 = cyCarDraw; cyCarDraw = function (g, c) { if (c.type === 'moto') return cyMotoDraw(g, c); return _cd6(g, c); }; }
+/* el parqueadero azul pintado en el piso debajo de cada moto de préstamo */
+{ const _dg6 = cyMisDrawGround; cyMisDrawGround = function (g, V) { try { for (const c of CY.loans) { if (c.type !== 'moto' || c.tmp || c.hx < V.x0 - 80 || c.hx > V.x1 + 80 || c.hy < V.y0 - 80 || c.hy > V.y1 + 80) continue;
+      g.save(); g.translate(c.hx, c.hy); g.rotate(c.ha); g.fillStyle = '#2f7cf6'; g.strokeStyle = '#fbf8f1'; g.lineWidth = 3; g.beginPath(); g.roundRect(-42, -22, 84, 44, 9); g.fill(); g.stroke(); g.fillStyle = '#fbf8f1'; g.font = CY_FONT(18); g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('M', 0, 1); g.restore(); } } catch (e) { } _dg6(g, V); }; }
+/* gasta la mitad de gasolina */
+{ const _dr6 = cyDrive; cyDrive = function (c, sx, sy, mag, dt) { const C = S.city, g0 = C && C.gas; _dr6.apply(this, arguments); try { if (c.type === 'moto' && !c.tmp && g0 != null && C.gas < g0) C.gas += (g0 - C.gas) / 2; } catch (e) { } }; }
+/* «Subir a la moto» */
+{ const _ms6 = cyMisStep; cyMisStep = function (dt) { _ms6(dt); try { const x = CY.ctx; if (x && x.car && x.car.type === 'moto' && !CY.pl.car) x.l = 'Subir a la moto'; } catch (e) { } }; }
+{ const _ci6 = cyCarIn; cyCarIn = function (c) { _ci6.apply(this, arguments); if (c.type === 'moto') { tone(150, .25, 'sawtooth', .05); tone(230, .2, 'sawtooth', .04, .12); cyBan('Moto de préstamo', 'Es rápida y gasta poca gasolina. Para bajarte, frena y toca Bajar.', '#2f7cf6'); } }; }
+/* motos en el tráfico */
+{ const _ts6 = cyTrafSpawn; cyTrafSpawn = function (any) { const n0 = CY.traf.length; _ts6.apply(this, arguments); try { const c = CY.traf[n0]; if (c && c.type === 'carro' && Math.random() < .3) { c.type = 'moto'; c.col = CY_MCOL[Math.random() * CY_MCOL.length | 0]; c.vm += 20;
+      const P = typeof CY_PCOL !== 'undefined' ? CY_PCOL : null, pk = (a, f) => a ? a[Math.random() * a.length | 0] : f; c.rd = { shirt: pk(P && P.shirt, '#2f7cf6'), hair: '#15100d', skin: pk(P && P.skin, '#e6b48a'), shoes: '#2b2829', hat: pk(['#fbf8f1', '#14142a', '#e5483a', '#ffd23f'], '#fbf8f1') }; } } catch (e) { } }; }
+window.__moto = { cyMotoPark };
 
 /* ===== v287: MIS DIBUJOS =====
    Se sube la foto de una hoja con varios dibujos, se marca con el dedo un recuadro sobre cada uno
