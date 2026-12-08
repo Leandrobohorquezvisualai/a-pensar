@@ -2585,6 +2585,27 @@ body.city #toasts{z-index:44}
 .avbtns{display:flex;flex-wrap:wrap;gap:8px}.avbtns .btn{font-size:14px;padding:8px 12px}
 .avimp p{font-weight:800;margin:6px 0}.avimp textarea{width:100%;height:90px;border:3px solid #2b1d16;border-radius:12px;padding:8px;font:700 12px monospace;margin-top:8px;box-sizing:border-box}
 .avimp label.btn{display:inline-flex;cursor:pointer}.avs{min-height:20px;color:#2c6e3a}
+/* v291: tutorial de la ciudad */
+#cyTut{position:absolute;top:calc(max(12px,env(safe-area-inset-top)) + 166px);left:max(12px,env(safe-area-inset-left));width:300px;background:#fbf6ec;border:4px solid #14142a;border-radius:18px;padding:10px 14px 12px;box-shadow:0 7px 0 rgba(20,20,42,.3);z-index:4;color:#14142a}
+#cyTut[hidden]{display:none}
+#cyTut.pop{animation:cytpop .35s ease-out}
+@keyframes cytpop{0%{transform:scale(.85);opacity:.3}70%{transform:scale(1.04)}100%{transform:none;opacity:1}}
+#cyTut .cyth{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:2px}
+#cytN{font-weight:900;font-size:12px;color:#6b6257}
+#cytX{border:2px solid #14142a;background:#fff;border-radius:10px;font-weight:900;font-size:13px;padding:4px 10px;color:#14142a}
+#cytX[hidden],#cytOk[hidden]{display:none}
+#cytT{display:block;font:900 22px "Archivo Black",sans-serif;color:#2f7cf6;line-height:1.15}
+#cytS{margin:4px 0 0;font-weight:800;font-size:16px;line-height:1.3}
+#cytOk{margin-top:10px;width:100%;min-height:48px;border:3px solid #14142a;border-radius:14px;background:#ffd23f;font:900 17px "Archivo Black",sans-serif;color:#14142a;box-shadow:0 4px 0 rgba(20,20,42,.3)}
+.cytHi{animation:cythi 1s ease-in-out infinite;outline:6px solid #ffd23f;outline-offset:4px}
+@keyframes cythi{0%,100%{outline-color:#ffd23f;outline-offset:4px}50%{outline-color:#ff8c42;outline-offset:10px}}
+#cytHand{position:absolute;left:max(70px,env(safe-area-inset-left));bottom:max(80px,env(safe-area-inset-bottom));font-size:58px;pointer-events:none;z-index:4;animation:cythand 1.6s ease-in-out infinite;filter:drop-shadow(0 4px 0 rgba(20,20,42,.35))}
+#cytHand[hidden]{display:none}
+@keyframes cythand{0%{transform:translate(0,0) scale(1.1);opacity:0}15%{opacity:1;transform:translate(0,0) scale(1)}70%{transform:translate(90px,-50px)}100%{transform:translate(90px,-50px);opacity:0}}
+#cytAgain{background:#bfe6ff}
+#cytMapN{background:#ffd23f;border:3px solid #14142a;border-radius:12px;padding:6px 9px!important;font-size:14px!important}
+#cytMapN[hidden],#cytAgain[hidden]{display:none}
+#cytMapN strong{display:block;color:#2f7cf6;font:900 15px "Archivo Black",sans-serif}#cytMapN b{display:inline}
 
 </style>
 </head>
@@ -12744,7 +12765,7 @@ TOASTH.f = (t) => {
 };
 
 /* ===== actualización automática en cada cambio de pantalla o checkpoint ===== */
-const BUILD_ID = '290'; let updChk = 0, updBusy = false;
+const BUILD_ID = '292'; let updChk = 0, updBusy = false;
 window.autoUpd = async function (why) {
   if (updBusy || Date.now() - updChk < 15000 || location.protocol === 'file:' || BUILD_ID.indexOf('BUILD') >= 0) return; updChk = Date.now();
   try {
@@ -18677,6 +18698,106 @@ function cyNight(g, V) { const dk = cyDark(); if (dk <= .01) return; const t = C
   if (CY.HOME) glow(CY.HOME.x, CY.HOME.y - 40, 110, '255,200,90', .4);
   g.restore(); }
 { const _dt4 = cyMisDrawTop; cyMisDrawTop = function (g, V) { try { cyNight(g, V); } catch (e) { } _dt4(g, V); }; }
+
+/* ===== v291: LA CIUDAD — tutorial jugando =====
+   La primera vez que entran a la ciudad, una tarjeta corta les pide hacer cada cosa
+   (caminar, correr, subirse al carro, manejar, pitar, bajarse, mirar el mapa y hablar con un vecino).
+   Cada paso se completa haciéndolo; un dedo o un brillo señala qué tocar y una flecha amarilla señala a dónde ir.
+   Se puede saltar, y se repite desde el mapa grande. */
+const CYT = { on: false, i: 0 };
+const CYT_STEPS = [
+  { t: 'Camina', s: 'Pon el dedo a la izquierda y arrástralo.', hand: 'joy' },
+  { t: 'Corre', s: 'Camina y mantén apretado <b>Correr</b>.', hi: '#cyB' },
+  { t: 'Busca un carro', s: 'Sigue la flecha amarilla hasta el carro azul.', go: 'car' },
+  { t: 'Súbete', s: 'Toca el botón amarillo.', hi: '#cyA', go: 'car' },
+  { t: 'Maneja', s: 'Arrastra el dedo hacia donde quieras ir.', hand: 'joy' },
+  { t: 'Pita', s: 'Toca <b>Pito</b>.', hi: '#cyH' },
+  { t: 'Gasolina', s: 'Manejar gasta gasolina. Se llena en las bombas rojas, con monedas.', hi: '#cyGas', ok: 1 },
+  { t: 'Bájate', s: 'Frena y toca <b>Bajar</b>.', hi: '#cyA' },
+  { t: 'El mapa', s: 'Toca el mapa.', hi: '#cyMiniB' },
+  { t: 'Vecinos con trabajo', s: 'Los círculos naranjas con <b>!</b> son vecinos con misiones. Toca <b>Cerrar</b>.', hi: '#cyMapX' },
+  { t: 'Tu primera misión', s: 'Sigue la flecha y háblale al vecino del <b>!</b>.', go: 'npc' },
+  { t: '¡Listo!', s: 'Haz misiones para ganar monedas. +10 monedas', ok: 1, end: 1 },
+];
+function cytMount() {
+  if (CY.el.querySelector('#cyTut')) return;
+  CY.el.insertAdjacentHTML('beforeend', `<div id="cyTut" hidden><div class="cyth"><span id="cytN"></span><button id="cytX">Saltar</button></div><b id="cytT"></b><p id="cytS"></p><button id="cytOk" hidden>¡Entendido!</button></div><div id="cytHand" hidden>👆</div>`);
+  const el = CY.el.querySelector('#cyTut');
+  el.querySelector('#cytX').onclick = () => { sfx.tap && sfx.tap(); cytEnd(false); };
+  el.querySelector('#cytOk').onclick = () => { sfx.tap && sfx.tap(); cytNext(); };
+  /* repetir desde el mapa grande */
+  const ml = CY.el.querySelector('.cyml'), mx = CY.el.querySelector('#cyMapX');
+  if (ml && !ml.querySelector('#cytMapN')) ml.querySelector('h3').insertAdjacentHTML('afterend', '<p id="cytMapN" hidden></p>');
+  if (ml && mx && !ml.querySelector('#cytAgain')) { mx.insertAdjacentHTML('beforebegin', '<button id="cytAgain">Repetir tutorial</button>'); ml.querySelector('#cytAgain').onclick = () => { cyMapOpen(false); cytStart(); }; }
+}
+function cytStart() { if (!CY.on) return; cytMount(); CYT.on = true; CYT.i = -1; cytNext(); }
+function cytNext() {
+  CYT.i++; const st = CYT_STEPS[CYT.i]; if (!st) return cytEnd(true);
+  const pl = CY.pl; CYT.acc = 0; CYT.lx = pl.x; CYT.ly = pl.y; CYT.cx = pl.car ? pl.car.x : 0; CYT.cy = pl.car ? pl.car.y : 0; CYT.h0 = CY.honkT || -1; CYT.tm = 0;
+  const el = CY.el.querySelector('#cyTut'); el.hidden = false;
+  el.querySelector('#cytN').textContent = st.end ? '' : `Paso ${CYT.i + 1} de ${CYT_STEPS.length - 1}`;
+  el.querySelector('#cytT').textContent = st.t; el.querySelector('#cytS').innerHTML = st.s;
+  el.querySelector('#cytOk').hidden = !st.ok; el.querySelector('#cytOk').textContent = st.end ? '¡A jugar!' : '¡Entendido!';
+  el.querySelector('#cytX').hidden = !!st.end;
+  el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop');
+  if (CYT.i > 0) { snd('pop', .4) || tone(660, .1, 'triangle', .08); }
+  if (st.end) { if (!S.infCoins) S.coins += 10; cyCity().tut = 1; save(); sfx.ok && sfx.ok(); CY.hudT = 0; }
+  cytHi(st);
+}
+function cytHi(st) {
+  CY.el.querySelectorAll('.cytHi').forEach(e => e.classList.remove('cytHi'));
+  if (st && st.hi) { const e = CY.el.querySelector(st.hi); if (e) e.classList.add('cytHi'); }
+  const h = CY.el.querySelector('#cytHand'); if (h) h.hidden = !(st && st.hand);
+}
+function cytEnd(done) {
+  CYT.on = false; const el = CY.el && CY.el.querySelector('#cyTut'); if (el) el.hidden = true; cytHi(null);
+  try { cyCity().tut = 1; save(); } catch (e) { }
+  if (!done) cyBan('Tutorial saltado', 'Lo puedes repetir desde el mapa.', '#14142a');
+}
+/* el objetivo del paso, para la flecha amarilla y el círculo del suelo */
+function cytTarget() {
+  if (!CYT.on || CY.mis) return null; const st = CYT_STEPS[CYT.i], pl = CY.pl; if (!st || !st.go || pl.car) return null;
+  if (st.go === 'car') { if (!CYT.car || !CY.loans.includes(CYT.car)) { let b = null, bd = 1e9; for (const c of CY.loans) { if (c.tmp) continue; const d = Math.hypot(c.x - pl.x, c.y - pl.y); if (d < bd) { bd = d; b = c; } } CYT.car = b; } const c = CYT.car; return c ? { x: c.x, y: c.y, r: 70, veh: 1 } : null; }
+  if (st.go === 'npc') { let b = null, bd = 1e9; for (const n of CY.npcs) { const d = Math.hypot(n.x - pl.x, n.y - pl.y); if (d < bd) { bd = d; b = n; } } return b ? { x: b.x, y: b.y, r: 60 } : null; }
+  return null;
+}
+{ const _mt5 = cyMisTarget; cyMisTarget = function () { return _mt5.apply(this, arguments) || cytTarget(); }; }
+function cytMapNote() { const n = CY.el.querySelector('#cytMapN'), c = CY.el.querySelector('#cyTut'), a = CY.el.querySelector('#cytAgain'), st = CYT.on && CYT_STEPS[CYT.i], mo = !CY.mapEl.hidden;
+  if (a) a.hidden = CYT.on; if (!n || !c) return; const show = !!(st && mo); n.hidden = !show; if (show && n.dataset.i !== '' + CYT.i) { n.dataset.i = '' + CYT.i; n.innerHTML = `<strong>${st.t}</strong>${st.s}`; } if (CYT.on) c.hidden = mo; }
+function cytStep(dt) {
+  try { cytMapNote(); } catch (e) { }
+  if (!CYT.on) return; const st = CYT_STEPS[CYT.i]; if (!st) return; const pl = CY.pl, k = CYT.i;
+  const mv = Math.hypot(pl.x - CYT.lx, pl.y - CYT.ly); CYT.lx = pl.x; CYT.ly = pl.y; CYT.tm += dt;
+  let ok = false;
+  if (k === 0) { CYT.acc += mv; ok = CYT.acc > 170; }
+  else if (k === 1) { if (CY.in.run && mv > 0) CYT.acc += dt; ok = CYT.acc > .7; }
+  else if (k === 2) { ok = !!(CY.ctx && CY.ctx.car) || !!pl.car; }
+  else if (k === 3) { if (pl.car) ok = true; else if (!(CY.ctx && CY.ctx.car)) { CYT.i = 1; return cytNext(); } }
+  else if (k === 4) { if (!pl.car) { CYT.i = 1; return cytNext(); } CYT.acc += Math.hypot(pl.car.x - CYT.cx, pl.car.y - CYT.cy); CYT.cx = pl.car.x; CYT.cy = pl.car.y; ok = CYT.acc > 420; }
+  else if (k === 5) { ok = (CY.honkT || -1) !== CYT.h0; if (!pl.car) { CYT.i = 1; return cytNext(); } }
+  else if (k === 6) { if (!pl.car) ok = true; }
+  else if (k === 7) { ok = !pl.car; }
+  else if (k === 8) { ok = !CY.mapEl.hidden; }
+  else if (k === 9) { ok = CY.mapEl.hidden; }
+  else if (k === 10) { ok = !!CY.dlg || !!CY.mis; }
+  else if (st.end) { if (CYT.tm > 7 && !CY.dlg) return cytEnd(true); }
+  if (ok) cytNext();
+}
+{ const _ms5 = cyMisStep; cyMisStep = function (dt) { _ms5(dt); try { cytStep(dt); } catch (e) { reportErr(e); CYT.on = false; } }; }
+/* la primera vez: tutorial en vez del letrero de bienvenida (también para quienes ya habían entrado) */
+{ const _co5 = cityOpen; cityOpen = function () { const was = CY.on; try { if (!S.city) S.city = { seen: {} }; if (!S.city.tut) S.city.hi = 2; } catch (e) { }
+    _co5.apply(this, arguments);
+    try { if (!was && CY.on) { cytMount(); CYT.on = false; cytEnd2(); if (!S.city.tut && !CY.mis) setTimeout(() => { if (CY.on && !CYT.on && !CY.mis) cytStart(); }, 600); } } catch (e) { reportErr(e); } }; }
+function cytEnd2() { const el = CY.el.querySelector('#cyTut'); if (el) el.hidden = true; cytHi(null); }
+{ const _cc5 = cityClose; cityClose = function () { if (CYT.on) { CYT.on = false; cytEnd2(); } return _cc5.apply(this, arguments); }; }
+window.__cyt = CYT;
+/* v292: botón en el Menú para salir a la ciudad desde cualquier parte del mundo */
+{ const _om5 = openMenu; openMenu = function () { _om5.apply(this, arguments); try { const m = $('#modal'), l = m.querySelector('.mlist'); if (!l || m.querySelector('#mcity')) return;
+    l.insertAdjacentHTML('afterbegin', `<button class="mitem" id="mcity"><span class="mic"><svg viewBox="0 0 24 24" width="22" height="22"><rect width="24" height="24" rx="6" fill="#f29e4c"/><path d="M4 20 V10 H9 V20 M9 20 V5 H15 V20 M15 20 V12 H20 V20 M3 20 H21 M11 8 H13 M11 11 H13 M11 14 H13" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span><b>Salir a la ciudad</b><small>Carros, misiones y vecinos</small></span><span class="chev">›</span></button>`);
+    m.querySelector('#mcity').onclick = () => { sfx.tap && sfx.tap(); closeModal();
+      if (typeof MAP !== 'undefined' && MAP !== 'world') { toast('Primero vuelve al mundo para salir a la ciudad.', { force: true }); return; }
+      if (typeof babyBusy === 'function' && babyBusy()) { babyNag(); return; }
+      setTimeout(() => { try { cityOpen(); } catch (e) { reportErr(e); } }, 120); }; } catch (e) { reportErr(e); } }; }
 
 /* ===== v287: MIS DIBUJOS =====
    Se sube la foto de una hoja con varios dibujos, se marca con el dedo un recuadro sobre cada uno
