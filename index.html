@@ -2687,6 +2687,8 @@ body.cypz #modal.on{background:none}.cyin .bar h1 small{-webkit-line-clamp:3!imp
 .pfgrid .pfc .pfpup{width:118px;height:156px}.pfgrid .pfc{width:132px;min-height:166px;padding:4px}
 .pfor{display:flex;align-items:center;gap:10px;color:#2b1d16;opacity:.6;font-weight:900}.pfor::before,.pfor::after{content:"";flex:1;height:2px;background:#2b1d16;opacity:.35}
 .pfguest{min-height:50px;font-size:17px}
+body.aimc #game{cursor:crosshair}
+#cyDrv{background:#ffe98a}#cyDrv b{font-weight:900}
 
 </style>
 </head>
@@ -12892,7 +12894,7 @@ TOASTH.f = (t) => {
 };
 
 /* ===== actualización automática en cada cambio de pantalla o checkpoint ===== */
-const BUILD_ID = '306'; let updChk = 0, updBusy = false;
+const BUILD_ID = '310'; let updChk = 0, updBusy = false;
 window.autoUpd = async function (why) {
   if (updBusy || Date.now() - updChk < 15000 || location.protocol === 'file:' || BUILD_ID.indexOf('BUILD') >= 0) return; updChk = Date.now();
   try {
@@ -19015,6 +19017,33 @@ function cyPzEnd() { CY.pz = null; document.body.classList.remove('cypz'); }
 { const _cc6 = cityClose; cityClose = function () { cyPzEnd(); return _cc6.apply(this, arguments); }; }
 /* en la misión de la lancha el laberinto siempre es de agua y bote */
 { const _mz6 = RENDER.maze; RENDER.maze = function (st, P) { try { if (actCtx && actCtx.city) P.theme = 0; } catch (e) { } return _mz6.apply(this, arguments); }; }
+/* v308: dos formas de manejar el carro (se cambia en el mapa grande de la ciudad)
+   · «Hacia donde señalo» (la de siempre): el carro va hacia donde apunta el control.
+   · «Como si fuera manejando»: izquierda/derecha gira el timón (desde el puesto del conductor),
+     arriba acelera, abajo frena y luego va en reversa. */
+function cyDrvRel() { try { return S.city && S.city.drv === 'rel'; } catch (e) { return false; } }
+{ const _dv8 = cyDrive; cyDrive = function (c, sx, sy, mag, dt) {
+    if (!cyDrvRel()) return _dv8.apply(this, arguments);
+    const I = CY.in, steer = cyClamp(sx, -1, 1), thr = cyClamp(-sy, -1, 1); let b0 = I.brake, want = c.a, m = 0;
+    if (thr > .15) m = thr;
+    else if (thr < -.15) { if (c.v > 50) I.brake = true; else { want = c.a + Math.PI; m = -thr; } }
+    const r = m ? _dv8.call(this, c, Math.cos(want) * m, Math.sin(want) * m, m, dt) : _dv8.call(this, c, 0, 0, 0, dt);
+    if (Math.abs(steer) > .12 && Math.abs(c.v) > 8) { const V = CY_VEH[c.type], tr = 2.1 * cyClamp(Math.abs(c.v) / 120, .25, 1) * (V && V.L > 120 ? .7 : 1); c.a = cyWrap(c.a + steer * tr * dt * Math.sign(c.v)); CY.pl.a = c.a; }
+    I.brake = b0; return r; }; }
+function cyDrvBtn() { const ml = CY.el && CY.el.querySelector('.cyml'); if (!ml) return; let b = ml.querySelector('#cyDrv');
+  if (!b) { const x = ml.querySelector('#cytAgain') || ml.querySelector('#cyMapX'); if (!x) return; x.insertAdjacentHTML('beforebegin', '<button id="cyDrv"></button>'); b = ml.querySelector('#cyDrv');
+    b.onclick = () => { sfx.tap && sfx.tap(); const C = S.city; C.drv = C.drv === 'rel' ? 'dir' : 'rel'; save(); cyDrvBtn();
+      cyBan(C.drv === 'rel' ? 'Manejo: como si fuera manejando' : 'Manejo: hacia donde señalo', C.drv === 'rel' ? 'Izquierda y derecha giran el timón. Arriba acelera, abajo frena y va en reversa.' : 'El carro va hacia donde apuntes con el control.', '#2f7cf6'); }; }
+  b.innerHTML = cyDrvRel() ? '🚗 Manejo: <b>como si fuera manejando</b>' : '🚗 Manejo: <b>hacia donde señalo</b>'; }
+{ const _mo8 = cyMapOpen; cyMapOpen = function () { const r = _mo8.apply(this, arguments); try { cyDrvBtn(); } catch (e) { } return r; }; }
+/* v309: aviso de gasolina baja y flecha a la bomba más cercana */
+function cyGasNear() { const pl = CY.pl; let b = null, bd = 1e12; for (const q of CY.gasSt || []) { const d = (q.x - pl.x) ** 2 + (q.y - pl.y) ** 2; if (d < bd) { bd = d; b = q; } } return b; }
+function cyGasLow() { try { const c = CY.pl.car, g = S.city.gas; return !!(c && !c.tmp && g != null && g < 25); } catch (e) { return false; } }
+{ const _mt9 = cyMisTarget; cyMisTarget = function () { const t = _mt9.apply(this, arguments);
+    try { if (cyGasLow() && (!t || S.city.gas < 10)) { const q = cyGasNear(); if (q && Math.hypot(q.x - CY.pl.x, q.y - CY.pl.y) > 60) return { x: q.x, y: q.y, r: 90, gas: 1 }; } } catch (e) { } return t; }; }
+{ const _ms9 = cyMisStep; cyMisStep = function (dt) { _ms9(dt); try { const C = S.city; if (!C || C.gas == null) return;
+      if (C.gas > 40) CY.gasW = 0;
+      if (cyGasLow() && !CY.gasW) { CY.gasW = 1; CY.lowG = 1; snd('pop', .5) || tone(520, .12, 'triangle', .08); cyBan('⛽ Se está acabando la gasolina', 'Sigue la flecha amarilla hasta la bomba más cercana y echa gasolina.', '#c0392b'); } } catch (e) { } }; }
 
 /* ===== v287: MIS DIBUJOS =====
    Se sube la foto de una hoja con varios dibujos, se marca con el dedo un recuadro sobre cada uno
@@ -19415,6 +19444,53 @@ try { const L = S.look; if (L && L.hairStyle === 'long' && L.shades === '#9a5a2a
 try { const L = S.look; if (L && L.hairStyle === 'bun' && L.hair === '#a87a4a' && L.hoops && L.shirt === '#1d1b20') { L.hair = '#e2bd68'; L.hairHi = shade(L.hair, .35); const k = KIDDEF.findIndex(q => q.id === 'u'); if (k >= 0) KIDDEF[k] = L; save(); pfRemember(); setTimeout(() => { try { buildWorld(); updateHUD(); } catch (e) { } }, 90); } } catch (e) { }
 /* v305: la del moño, rubio intermedio (también para quien ya la había elegido) */
 try { const L = S.look; if (L && L.hairStyle === 'bun' && (L.hair === '#e2bd68' || L.hair === '#a87a4a') && L.hoops && L.shirt === '#1d1b20') { L.hair = '#c79c58'; L.hairHi = shade(L.hair, .35); const k = KIDDEF.findIndex(q => q.id === 'u'); if (k >= 0) KIDDEF[k] = L; save(); pfRemember(); setTimeout(() => { try { buildWorld(); updateHUD(); } catch (e) { } }, 100); } } catch (e) { }
+
+/* ===== v307: CONTROLES DE COMPUTADOR =====
+   · W A S D además de las flechas: A/D caminar, W saltar, S agacharse (en la ciudad ya funcionaban).
+   · Mouse: la mira sigue al mouse y el clic dispara hacia donde apunta (en el mundo).
+     El clic sobre botones, carteles o cosas que se tocan sigue funcionando como antes. */
+const AIM = { x: 0, y: 0, t: 0, on: false };
+function aimFromMouse(e) { try { const r = elWorld.getBoundingClientRect(); AIM.x = (e.clientX - r.left) / Z; AIM.y = (e.clientY - r.top) / Z; AIM.t = performance.now(); AIM.on = true; } catch (x) { } }
+const aimOK = () => AIM.on && performance.now() - AIM.t < 6000 && typeof MAP !== 'undefined' && MAP === 'world' && !R.on && !(typeof ARENA !== 'undefined' && ARENA.on) && !(typeof CY !== 'undefined' && CY.on) && !modalOpen();
+/* disparo apuntado: igual que el normal (munición, espera, poderes de 2 y 3 tiros) pero hacia la mira */
+{ const _sh = shoot; shoot = function () {
+    if (!aimOK() || (P.tool && !document.getElementById('btool'))) return _sh.apply(this, arguments);
+    if (P.t < shotCool) return; ac(); if (!ammoUse()) return; const pen = has(4); shotCool = P.t + (pen ? .25 : .45);
+    const ox = P.x, oy = P.y - 60 * P.grav, dx = AIM.x - ox, dy = AIM.y - oy; if (Math.abs(dx) > 4) P.face = Math.sign(dx);
+    const base = Math.atan2(dy, dx), sp = pen ? 900 : 650, dirs = has(12) ? [-.12, 0, .12] : has(7) ? [-.08, .08] : [0];
+    dirs.forEach(a => { const g = base + a; SHOTS.push({ x: ox + Math.cos(g) * 30, y: oy + Math.sin(g) * 30, vx: Math.cos(g) * sp, vy: Math.sin(g) * sp, ang: g, life: pen ? .9 : .7, ball: !pen, el: null }); });
+    snd('sling', .45, 1.4); }; }
+/* W A S D */
+{ const tgtOK = (e) => !(e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA' || e.target.isContentEditable));
+  addEventListener('keydown', (e) => { if (!tgtOK(e) || e.ctrlKey || e.metaKey || (typeof CY !== 'undefined' && CY.on)) return; const k = (e.key || '').toLowerCase();
+    if (k === 'a') keys.l = true; else if (k === 'd') keys.r = true; else if (k === 'w') { keys.j = true; keys.jh = true; } else if (k === 's') keys.kdn = true; else return; });
+  addEventListener('keyup', (e) => { const k = (e.key || '').toLowerCase();
+    if (k === 'a') keys.l = false; else if (k === 'd') keys.r = false; else if (k === 'w') keys.jh = false; else if (k === 's') keys.kdn = false; }); }
+/* mouse: apuntar y disparar */
+addEventListener('mousemove', (e) => { if (typeof MAP !== 'undefined' && MAP === 'world') { aimFromMouse(e); document.body.classList.toggle('aimc', aimOK()); } }, { passive: true });
+addEventListener('pointerdown', (e) => {
+  if (e.pointerType !== 'mouse' || e.button !== 0 || typeof RUB !== 'undefined' && RUB === e.pointerId) return;
+  aimFromMouse(e); if (!aimOK()) return;
+  const t = e.target; if (!t || !t.closest || !t.closest('#game')) return;
+  if (t.closest('.appbar,#hud button,#bj,#bshoot,#berase,#bact,#bdn,#blk,#ritb,#mgx,#toolchip,#crychip,#powerb,#kbd,#joy,.xbtn,input,.ritual,#rpad,button,a')) return;
+  const z = $('#joyzone'); let under = t; if (t === z) { z.style.pointerEvents = 'none'; under = document.elementFromPoint(e.clientX, e.clientY) || t; z.style.pointerEvents = ''; }
+  if (under.closest && under.closest('.tap,.bti,button,a,input')) return;
+  e.stopPropagation(); e.preventDefault(); shoot();
+}, true);
+/* el lápiz vuela apuntando hacia donde va */
+{ const _sf = shotsFrame; shotsFrame = function () { const r = _sf.apply(this, arguments); for (const s of SHOTS) if (s.ang !== undefined && !s.ball && s.el) s.el.style.transform = `translate(${s.x}px, ${s.y}px) rotate(${Math.atan2(s.vy, s.vx)}rad)`; return r; }; }
+window.__aim = AIM;
+/* v308: Esc siempre lleva al Menú (si el Menú ya está abierto, lo cierra). No cierra la clave de Leandro ni la hoja de cuenta. */
+addEventListener('keydown', (e) => {
+  if (e.key !== 'Escape' || e.defaultPrevented) return;
+  try { if (typeof KBD !== 'undefined' && KBD.el && !KBD.el.hidden) return;
+    const m = $('#modal'), c = m && m.firstElementChild;
+    if (c && c.querySelector('.pin,.pfauth')) return;
+    if (c && c.querySelector('#m1')) { closeModal(); return; }
+    if (typeof actCtx !== 'undefined' && actCtx) closeActivity(); else if (c) closeModal();
+    if (typeof CY !== 'undefined' && CY.on && CY.mapEl && !CY.mapEl.hidden) cyMapOpen(false);
+    e.preventDefault(); setTimeout(() => { try { if (!$('#modal').firstElementChild) openMenu(); } catch (x) { } }, 30);
+  } catch (x) { reportErr(x); } });
 
 /* ===== v254: rendimiento. Las animaciones que no se ven no corren =====
    Medido: con las ~190 animaciones infinitas del mundo andando a la vez (casi todas fuera de pantalla) el mundo iba a menos de la mitad
