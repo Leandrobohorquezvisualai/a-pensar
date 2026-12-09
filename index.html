@@ -3562,6 +3562,10 @@ const KIDDEF = [
 { const M = { id: 'm', name: 'Melissa', skin: '#c98e66', hair: '#2a1a12', hairStyle: 'long', shirt: '#1d1b20', pants: '#1f9a8f', shoes: '#8a5a3a', shades: '#9a5a2a', hoops: true, streaks: '#e9c46a', eye: '#3a2214', size: 1.25, tank: true, pat: 'zig', lips: '#c62f2b', collar: false, adult: true };
   M.skin2 = shade(M.skin, -.12); M.hairHi = shade(M.hair, .35); M.shirt2 = shade(M.shirt, -.22); KIDDEF.push(M); }
 
+/* v306: Liz (la del moño), otro personaje para jugar en el iPad de Luc (comparte el avance de Luc) */
+{ const Z = { id: 'l', name: 'Liz', skin: '#f4d0b4', hair: '#c79c58', hairStyle: 'bun', shirt: '#1d1b20', pants: '#1d1b20', shoes: '#2b2829', hoops: true, eye: '#5a6a3a', size: 1.22, collar: false, adult: true };
+  Z.skin2 = shade(Z.skin, -.12); Z.hairHi = shade(Z.hair, .35); Z.shirt2 = shade(Z.shirt, -.22); KIDDEF.push(Z); }
+
 function torsoFill(d, ropa) {
   if (ropa === 'astronauta') return ['#e9eef2', '#c4cdd4'];
   if (ropa === 'dorado') return ['#e2b64e', '#b98a30'];
@@ -4218,10 +4222,10 @@ try { if (!S.mig288L) { const mig = (o) => { if (!o || !o.done) return; GAMES.fo
     mig(S); mig(S._kid); mig(S._leo); S.mig288L = 1; save(); } } catch (e) { }
 const NS = 'http://www.w3.org/2000/svg';
 const clampN = (v, a, b) => Math.max(a, Math.min(b, v));
-if (!S.names.c) S.names.c = 'Leandro'; if (!S.eq.c) S.eq.c = {}; if (!S.names.m) S.names.m = 'Melissa'; if (!S.eq.m) S.eq.m = {};
+if (!S.names.c) S.names.c = 'Leandro'; if (!S.eq.c) S.eq.c = {}; if (!S.names.m) S.names.m = 'Melissa'; if (!S.eq.m) S.eq.m = {}; if (!S.names.l) S.names.l = 'Liz'; if (!S.eq.l) S.eq.l = {};
 /* v295: el personaje propio de un jugador nuevo */
 if (S.look && !KIDDEF.some(k => k.id === S.look.id)) KIDDEF.push(S.look);
-const devKids = () => S.dev === 'u' ? ['u'] : S.dev === 'b' ? ['b', 'm', 'c'] : S.dev ? [S.dev, 'c'] : ['a', 'b', 'c'];
+const devKids = () => S.dev === 'u' ? ['u'] : S.dev === 'b' ? ['b', 'm', 'c'] : S.dev === 'a' ? ['a', 'l', 'c'] : S.dev ? [S.dev, 'c'] : ['a', 'b', 'c'];
 const other = () => S.char === 'c' ? (S.dev || 'a') : S.char === 'a' ? 'b' : 'a';
 const DEF = (id) => KIDDEF.find(k => k.id === id);
 
@@ -4324,7 +4328,7 @@ function worldStaticSVG() {
     ${Array.from({ length: 9 }, (_, i) => `<rect x="${18 + i * 17}" y="-140" width="5" height="64" fill="#e0b07a"/>`).join('')}<rect x="0" y="-146" width="180" height="8" fill="#c58f57"/></g>`));
   o.push(shd(`<g transform="translate(320 0)"><rect x="0" y="-220" width="130" height="220" rx="6" fill="#c58f57"/><rect x="8" y="-210" width="54" height="200" fill="#d9a875"/><rect x="68" y="-210" width="54" height="200" fill="#d9a875"/>
     <circle cx="58" cy="-110" r="5" fill="#d4af37"/><circle cx="72" cy="-110" r="5" fill="#d4af37"/><g transform="translate(40 -200) scale(.5)"><rect x="40" y="0" width="20" height="16" fill="#e8705f"/><rect x="34" y="14" width="32" height="56" rx="10" fill="#fbf8f1"/><rect x="34" y="40" width="32" height="18" fill="#a3dceb"/></g></g>`));
-  o.push(shd(`<g transform="translate(540 -520)"><path d="M-250 0 L250 0 L240 128 L-240 128Z" fill="#c0392b"/>${[['LA GRAN AVENTURA', 12], ['DE PAPEL', 68]].map(([t, y]) => [...t].map((ch, i) => ch === ' ' ? '' : `<g transform="translate(${-t.length * 14 + i * 28 + 2} ${y}) rotate(${[-4, 3, -2, 4][i % 4]})"><rect width="24" height="40" rx="2" fill="#fbf6ec"/><text x="12" y="31" text-anchor="middle" font-family="Archivo Black, Arial Black, system-ui, sans-serif" font-size="24" fill="#8a1f28">${ch}</text></g>`).join('')).join('')}<path d="M-230 0 L-230 -180 M230 0 L230 -180" stroke="#3a2a1e" stroke-width="2"/></g>`));
+  o.push(shd(`<g transform="translate(540 -520)"><path d="M-250 0 L250 0 L240 128 L-240 128Z" fill="#c0392b"/><g transform="translate(0 8) scale(1.45)">${[['PENSATERRA', 18]].map(([t, y]) => [...t].map((ch, i) => ch === ' ' ? '' : `<g transform="translate(${-t.length * 14 + i * 28 + 2} ${y}) rotate(${[-4, 3, -2, 4][i % 4]})"><rect width="24" height="40" rx="2" fill="#fbf6ec"/><text x="12" y="31" text-anchor="middle" font-family="Archivo Black, Arial Black, system-ui, sans-serif" font-size="24" fill="#8a1f28">${ch}</text></g>`).join('')).join('')}</g><path d="M-230 0 L-230 -180 M230 0 L230 -180" stroke="#3a2a1e" stroke-width="2"/></g>`));
   // tubo
   fg.push(shd(`<g transform="translate(${SXD(930)} 0)"><rect x="886" y="-110" width="88" height="110" fill="#2aa58c"/><rect x="898" y="-110" width="14" height="110" fill="#7fd6c8"/><rect x="872" y="-132" width="116" height="30" rx="6" fill="#2aa58c"/><rect x="884" y="-130" width="16" height="26" fill="#7fd6c8"/></g>`));
   // casa con puerta
@@ -12888,7 +12892,7 @@ TOASTH.f = (t) => {
 };
 
 /* ===== actualización automática en cada cambio de pantalla o checkpoint ===== */
-const BUILD_ID = '304'; let updChk = 0, updBusy = false;
+const BUILD_ID = '306'; let updChk = 0, updBusy = false;
 window.autoUpd = async function (why) {
   if (updBusy || Date.now() - updChk < 15000 || location.protocol === 'file:' || BUILD_ID.indexOf('BUILD') >= 0) return; updChk = Date.now();
   try {
@@ -19297,7 +19301,7 @@ window.__av = { avPack, avRead, avApply };
    · OJO: las cuentas se guardan en ESTE iPad (no hay servidor). La contraseña se guarda cifrada (SHA-256 con sal). */
 const PF_FOTO = [
   { skin: '#e2ae86', hair: '#1c1310', hairStyle: 'swoop', shirt: '#a8222c', pants: '#3f5f93', shoes: '#2b2829', beard: true, eye: '#3a2214', size: 1.22 },
-  { skin: '#f4d0b4', hair: '#e2bd68', hairStyle: 'bun', shirt: '#1d1b20', pants: '#1d1b20', shoes: '#2b2829', hoops: true, eye: '#5a6a3a', size: 1.2 },
+  { skin: '#f4d0b4', hair: '#c79c58', hairStyle: 'bun', shirt: '#1d1b20', pants: '#1d1b20', shoes: '#2b2829', hoops: true, eye: '#5a6a3a', size: 1.2 },
 ];
 const PF_R = {
   skin: ['#f6d2b4', '#f2c8a4', '#e2ae86', '#c88f66', '#a96f4a', '#7d4f33', '#5b3a26'],
@@ -19409,6 +19413,8 @@ try { if (S.look && S.look.hairStyle === 'long' && S.look.shades === '#9a5a2a' &
 try { const L = S.look; if (L && L.hairStyle === 'long' && L.shades === '#9a5a2a' && !L.pat) { Object.assign(L, { shirt: '#1d1b20', shirt2: shade('#1d1b20', -.22), tank: true, pat: 'zig', lips: '#c62f2b' }); const k = KIDDEF.findIndex(q => q.id === 'u'); if (k >= 0) KIDDEF[k] = L; save(); pfRemember(); setTimeout(() => { try { buildWorld(); updateHUD(); } catch (e) { } }, 80); } } catch (e) { }
 /* v304: la del moño, más rubia (también para quien ya la había elegido) */
 try { const L = S.look; if (L && L.hairStyle === 'bun' && L.hair === '#a87a4a' && L.hoops && L.shirt === '#1d1b20') { L.hair = '#e2bd68'; L.hairHi = shade(L.hair, .35); const k = KIDDEF.findIndex(q => q.id === 'u'); if (k >= 0) KIDDEF[k] = L; save(); pfRemember(); setTimeout(() => { try { buildWorld(); updateHUD(); } catch (e) { } }, 90); } } catch (e) { }
+/* v305: la del moño, rubio intermedio (también para quien ya la había elegido) */
+try { const L = S.look; if (L && L.hairStyle === 'bun' && (L.hair === '#e2bd68' || L.hair === '#a87a4a') && L.hoops && L.shirt === '#1d1b20') { L.hair = '#c79c58'; L.hairHi = shade(L.hair, .35); const k = KIDDEF.findIndex(q => q.id === 'u'); if (k >= 0) KIDDEF[k] = L; save(); pfRemember(); setTimeout(() => { try { buildWorld(); updateHUD(); } catch (e) { } }, 100); } } catch (e) { }
 
 /* ===== v254: rendimiento. Las animaciones que no se ven no corren =====
    Medido: con las ~190 animaciones infinitas del mundo andando a la vez (casi todas fuera de pantalla) el mundo iba a menos de la mitad
