@@ -2685,6 +2685,8 @@ body.cypz #modal.on{background:none}.cyin .bar h1 small{-webkit-line-clamp:3!imp
 .pfsel .cname{font:900 18px Nunito,system-ui,sans-serif;text-align:center;width:130px;border:3px solid #2b1d16;border-radius:10px;padding:4px;background:#fffcf6}
 .pfsel .pfback{color:#fbf6ec;opacity:.9}.pfgrid .pfc{justify-content:center}
 .pfgrid .pfc .pfpup{width:118px;height:156px}.pfgrid .pfc{width:132px;min-height:166px;padding:4px}
+.pfor{display:flex;align-items:center;gap:10px;color:#2b1d16;opacity:.6;font-weight:900}.pfor::before,.pfor::after{content:"";flex:1;height:2px;background:#2b1d16;opacity:.35}
+.pfguest{min-height:50px;font-size:17px}
 
 </style>
 </head>
@@ -12886,7 +12888,7 @@ TOASTH.f = (t) => {
 };
 
 /* ===== actualización automática en cada cambio de pantalla o checkpoint ===== */
-const BUILD_ID = '302'; let updChk = 0, updBusy = false;
+const BUILD_ID = '303'; let updChk = 0, updBusy = false;
 window.autoUpd = async function (why) {
   if (updBusy || Date.now() - updChk < 15000 || location.protocol === 'file:' || BUILD_ID.indexOf('BUILD') >= 0) return; updChk = Date.now();
   try {
@@ -19328,6 +19330,7 @@ function pfAuth(tab) {
     <form class="pff" data-f="in" autocomplete="off"><label>Usuario o correo<input data-realkb="1" name="user" maxlength="60" autocapitalize="none" autocorrect="off" spellcheck="false"></label>
       <label>Contraseña<span class="pfpw"><input name="pw" type="password" maxlength="40"><button type="button" class="pfeye" aria-label="Ver contraseña">👁</button></span></label>
       <p class="pferr"></p><button class="btn" type="submit">Ingresar</button></form>
+    <div class="pfor"><span>o</span></div><button class="btn ghost pfguest" id="pfguest">Entrar sin usuario</button>
     <p class="pfnote">La cuenta queda guardada en este iPad.</p>
     ${PERFIL.act === 'main' && !S.dev ? '<button class="pfback" id="pfav">Tengo un archivo de avance guardado</button>' : ''}</div>`, 'full');
   m.classList.add('pfmodal');
@@ -19349,6 +19352,7 @@ function pfAuth(tab) {
     if (!p || !p.pw) return err(fI, 'No hay ninguna cuenta con ese usuario o correo en este iPad.');
     if (await pfHash(p.salt, pw) !== p.pw) return err(fI, 'La contraseña no es correcta.');
     sfx.ok && sfx.ok(); closeModal(); pfSwitch(p.id); };
+  $('#pfguest', m).onclick = () => { sfx.tap && sfx.tap(); const g = PERFIL.list.find(q => q && q.guest); if (g) { closeModal(); pfSwitch(g.id); } else pfPick('Invitado', { guest: true }); };
   const av = m.querySelector('#pfav'); if (av) av.onclick = () => { try { avImport(); } catch (e) { reportErr(e); } };
 }
 /* paso 2: el personaje */
@@ -19370,6 +19374,7 @@ async function pfCreate(name, L, acct) {
   const id = 'p' + Date.now().toString(36), look = pfFull(L, 'u');
   const nS = { char: 'u', dev: 'u', names: { a: 'Luc', b: 'Alex', c: 'Leandro', u: name }, eq: { a: {}, b: {}, c: {}, u: {} }, look, coins: 0, owned: [], done: {}, reads: 0, mig272: 1, pfNew: 1 };
   try { localStorage.setItem('apensar-mundo-v1@' + id, JSON.stringify(nS)); } catch (e) { toast('No hay espacio en este iPad para otro jugador', { force: true }); return; }
+  if (acct.guest) { PERFIL.list.push({ id, name, look, guest: true }); return pfSwitch(id); }
   const salt = Math.random().toString(36).slice(2, 10), pw = await pfHash(salt, acct.pw);
   PERFIL.list.push({ id, name, look, user: acct.user, email: acct.email || '', salt, pw }); pfSwitch(id);
 }
@@ -19381,7 +19386,7 @@ function pfRemember() { try { if (PERFIL.act === 'main') { if (S.dev) PERFIL.mai
 { const _od = openDevice; openDevice = function (first) { if (first && PERFIL.act === 'main' && !S.dev) return pfAuth(); return _od.apply(this, arguments); }; }
 /* con cuenta: «¿Quién juega?» muestra solo tu personaje, para cambiarlo, y salir de la cuenta */
 { const _oc = openCharSelect; openCharSelect = function (first) { if (PERFIL.act === 'main' || S.dev !== 'u') return _oc.apply(this, arguments);
-    const m = openModal(`<div class="csel pfsel"><h1 class="apph">Tu cuenta</h1><p class="appsub">Usuario: <b>${esc((PERFIL.list.find(p => p.id === PERFIL.act) || {}).user || '')}</b></p>
+    const m = openModal(`<div class="csel pfsel"><h1 class="apph">Tu cuenta</h1><p class="appsub">${(PERFIL.list.find(p => p.id === PERFIL.act) || {}).guest ? 'Estás jugando sin usuario' : `Usuario: <b>${esc((PERFIL.list.find(p => p.id === PERFIL.act) || {}).user || '')}</b>`}</p>
       <div class="pfcards"><div class="pfc on big">${pfPupSVG(DEF('u'), 'pfpup')}<input class="cname" id="pfnm" value="${esc(S.names.u || '')}" maxlength="14" aria-label="Tu nombre"></div></div>
       <div class="wbtns"><button class="btn ghost" id="pfrl">Cambiar mi personaje</button><button class="btn ghost" id="pfout">Salir de la cuenta</button><button class="btn" id="pfx">Listo</button></div></div>`, 'full');
     $('#pfnm', m).oninput = (e) => { S.names.u = e.target.value.slice(0, 14) || S.names.u; save(); pfRemember(); updateHUD(); };
