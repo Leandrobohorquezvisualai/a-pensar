@@ -3559,7 +3559,7 @@ const KIDDEF = [
 ];
 
 /* v302: Melissa, otro personaje para jugar en el iPad de Alex (comparte el avance de Alex) */
-{ const M = { id: 'm', name: 'Melissa', skin: '#c98e66', hair: '#2a1a12', hairStyle: 'long', shirt: '#1d1b20', pants: '#1f9a8f', shoes: '#8a5a3a', shades: '#9a5a2a', hoops: true, streaks: '#e9c46a', eye: '#3a2214', size: 1.18, tank: true, pat: 'zig', lips: '#c62f2b', collar: false, adult: true };
+{ const M = { id: 'm', name: 'Melissa', skin: '#c98e66', hair: '#2a1a12', hairStyle: 'long', shirt: '#1d1b20', pants: '#1f9a8f', shoes: '#8a5a3a', shades: '#9a5a2a', hoops: true, streaks: '#e9c46a', eye: '#3a2214', size: 1.25, tank: true, pat: 'zig', lips: '#c62f2b', collar: false, adult: true };
   M.skin2 = shade(M.skin, -.12); M.hairHi = shade(M.hair, .35); M.shirt2 = shade(M.shirt, -.22); KIDDEF.push(M); }
 
 function torsoFill(d, ropa) {
@@ -5252,7 +5252,7 @@ function openDevice(first) {
 }
 function openCharSelect(first) {
   if (!S.dev) return openDevice(first);
-  const card = (id) => `<div class="ccard"><svg viewBox="${(DEF(id).size || 1) > 1.1 ? '-44 -116 188 296' : '-20 -34 140 214'}" class="cpup"><g transform="translate(50 170) scale(${DEF(id).size || 1} ${(DEF(id).size || 1) * (DEF(id).sy || 1)}) translate(-50 -170)">${puppetSVG(DEF(id), S.eq[id] || {})}</g></svg>
+  const card = (id) => `<div class="ccard"><svg viewBox="${(DEF(id).size || 1) > 1.1 || devKids().some(k => (DEF(k).size || 1) > 1.1) ? '-44 -116 188 296' : '-20 -34 140 214'}" class="cpup"><g transform="translate(50 170) scale(${DEF(id).size || 1} ${(DEF(id).size || 1) * (DEF(id).sy || 1)}) translate(-50 -170)">${puppetSVG(DEF(id), S.eq[id] || {})}</g></svg>
     <input class="cname" data-id="${id}" value="${esc(S.names[id])}" aria-label="Nombre del personaje" maxlength="14">
     <button class="btn" data-pick="${id}">Jugar con este</button></div>`;
   const m = openModal(`<div class="csel"><h1 class="apph">¿Quién juega?</h1><p class="appsub">Elige tu personaje. Puedes cambiarle el nombre.</p><div class="ccards">${devKids().map(card).join('')}</div>
@@ -12888,7 +12888,7 @@ TOASTH.f = (t) => {
 };
 
 /* ===== actualización automática en cada cambio de pantalla o checkpoint ===== */
-const BUILD_ID = '303'; let updChk = 0, updBusy = false;
+const BUILD_ID = '304'; let updChk = 0, updBusy = false;
 window.autoUpd = async function (why) {
   if (updBusy || Date.now() - updChk < 15000 || location.protocol === 'file:' || BUILD_ID.indexOf('BUILD') >= 0) return; updChk = Date.now();
   try {
@@ -19297,7 +19297,7 @@ window.__av = { avPack, avRead, avApply };
    · OJO: las cuentas se guardan en ESTE iPad (no hay servidor). La contraseña se guarda cifrada (SHA-256 con sal). */
 const PF_FOTO = [
   { skin: '#e2ae86', hair: '#1c1310', hairStyle: 'swoop', shirt: '#a8222c', pants: '#3f5f93', shoes: '#2b2829', beard: true, eye: '#3a2214', size: 1.22 },
-  { skin: '#f4d0b4', hair: '#a87a4a', hairStyle: 'bun', shirt: '#1d1b20', pants: '#1d1b20', shoes: '#2b2829', hoops: true, eye: '#5a6a3a', size: 1.2 },
+  { skin: '#f4d0b4', hair: '#e2bd68', hairStyle: 'bun', shirt: '#1d1b20', pants: '#1d1b20', shoes: '#2b2829', hoops: true, eye: '#5a6a3a', size: 1.2 },
 ];
 const PF_R = {
   skin: ['#f6d2b4', '#f2c8a4', '#e2ae86', '#c88f66', '#a96f4a', '#7d4f33', '#5b3a26'],
@@ -19407,6 +19407,8 @@ window.__pf = { PERFIL, pfAuth, pfSwitch, pfRand, PF_FOTO, pfLogout };
 try { if (S.look && S.look.hairStyle === 'long' && S.look.shades === '#9a5a2a' && S.look.streaks !== '#e9c46a') { S.look.streaks = '#e9c46a'; const k = KIDDEF.find(q => q.id === 'u'); if (k) k.streaks = '#e9c46a'; save(); pfRemember(); setTimeout(() => { try { buildWorld(); updateHUD(); } catch (e) { } }, 60); } } catch (e) { }
 /* v301: blusa negra sin mangas, pantalón con textura y boca como en la foto (también para quien ya la había elegido) */
 try { const L = S.look; if (L && L.hairStyle === 'long' && L.shades === '#9a5a2a' && !L.pat) { Object.assign(L, { shirt: '#1d1b20', shirt2: shade('#1d1b20', -.22), tank: true, pat: 'zig', lips: '#c62f2b' }); const k = KIDDEF.findIndex(q => q.id === 'u'); if (k >= 0) KIDDEF[k] = L; save(); pfRemember(); setTimeout(() => { try { buildWorld(); updateHUD(); } catch (e) { } }, 80); } } catch (e) { }
+/* v304: la del moño, más rubia (también para quien ya la había elegido) */
+try { const L = S.look; if (L && L.hairStyle === 'bun' && L.hair === '#a87a4a' && L.hoops && L.shirt === '#1d1b20') { L.hair = '#e2bd68'; L.hairHi = shade(L.hair, .35); const k = KIDDEF.findIndex(q => q.id === 'u'); if (k >= 0) KIDDEF[k] = L; save(); pfRemember(); setTimeout(() => { try { buildWorld(); updateHUD(); } catch (e) { } }, 90); } } catch (e) { }
 
 /* ===== v254: rendimiento. Las animaciones que no se ven no corren =====
    Medido: con las ~190 animaciones infinitas del mundo andando a la vez (casi todas fuera de pantalla) el mundo iba a menos de la mitad
