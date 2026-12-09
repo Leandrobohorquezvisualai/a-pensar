@@ -12894,7 +12894,7 @@ TOASTH.f = (t) => {
 };
 
 /* ===== actualización automática en cada cambio de pantalla o checkpoint ===== */
-const BUILD_ID = '311'; let updChk = 0, updBusy = false;
+const BUILD_ID = '313'; let updChk = 0, updBusy = false;
 window.autoUpd = async function (why) {
   if (updBusy || Date.now() - updChk < 15000 || location.protocol === 'file:' || BUILD_ID.indexOf('BUILD') >= 0) return; updChk = Date.now();
   try {
@@ -19047,6 +19047,36 @@ function cyGasLow() { try { const c = CY.pl.car, g = S.city.gas; return !!(c && 
 { const _ms9 = cyMisStep; cyMisStep = function (dt) { _ms9(dt); try { const C = S.city; if (!C || C.gas == null) return;
       if (C.gas > 40) CY.gasW = 0;
       if (cyGasLow() && !CY.gasW) { CY.gasW = 1; CY.lowG = 1; snd('pop', .5) || tone(520, .12, 'triangle', .08); cyBan('⛽ Se está acabando la gasolina', 'Sigue la flecha amarilla hasta la bomba más cercana y echa gasolina.', '#c0392b'); } } catch (e) { } }; }
+/* v312: el último carro que usaste te espera frente a la casa cuando vuelves a la ciudad (antes volvía a su parqueadero lejano) */
+{ const _ci12 = cyCarIn; cyCarIn = function (c) { const r = _ci12.apply(this, arguments); try { if (c && !c.tmp) CY.myCar = c; } catch (e) { } return r; }; }
+function cyParkAtHome(c) { const H = CY.HOME, V = CY_VEH[c.type] || { L: 100, W: 50 };
+  const cand = []; for (let r = 90; r <= 420; r += 30) for (let k = 0; k < 16; k++) { const a = k / 16 * Math.PI * 2; cand.push([H.x + Math.cos(a) * r, H.y + Math.sin(a) * r]); }
+  for (const [x, y] of cand) { if (!cyBlockAt || cyBlockAt(x, y)) continue;
+    for (const a of [0, Math.PI / 2]) { c.x = x; c.y = y; c.a = a; let ok = true;
+      for (const q of cyCircles(c)) { const o = { x: q[0], y: q[1] }; if (cyPush(o, q[2])) { ok = false; break; } }
+      if (ok) for (const t of cyVehAll()) { if (t === c) continue; if (Math.hypot(t.x - x, t.y - y) < (V.L + 40)) { ok = false; break; } }
+      if (ok && Math.hypot(H.x - x, H.y - y) > 60) { c.v = 0; return true; } } }
+  c.x = c.hx; c.y = c.hy; c.a = c.ha; return false; }
+{ const _co12 = cityOpen; cityOpen = function () { const was = CY.on; const r = _co12.apply(this, arguments);
+    try { if (!was && CY.on && CY.myCar && CY.loans.includes(CY.myCar) && !(S.city && S.city.live)) { cyParkAtHome(CY.myCar); } } catch (e) { reportErr(e); } return r; }; }
+/* v313: bidón de gasolina: a pie en la bomba se compra un bidón, se lleva hasta el carro y se le echa */
+CY.CANPX = 3; CY.CANGAS = 35;
+function cyCanCar() { const pl = CY.pl; if (CY.myCar && CY.loans.includes(CY.myCar)) return CY.myCar; let b = null, bd = 1e12; for (const c of CY.loans) { if (c.tmp) continue; const d = (c.x - pl.x) ** 2 + (c.y - pl.y) ** 2; if (d < bd) { bd = d; b = c; } } return b; }
+{ const _ms13 = cyMisStep; cyMisStep = function (dt) { _ms13(dt); try { const pl = CY.pl, C = S.city; if (!C) return; const gas = C.gas == null ? 100 : C.gas;
+      if (gas > 5) CY.gas0 = 0;
+      if (pl.car && !pl.car.tmp && gas <= 0 && !CY.gas0) { CY.gas0 = 1; cyBan('⛽ El carro se quedó sin gasolina', 'Bájate y sigue la flecha hasta la bomba. Allá compras un bidón y lo traes al carro.', '#c0392b'); }
+      if (pl.car || CY.mctx) return;
+      if (CY.can) { const c = cyCanCar(); if (c && Math.hypot(c.x - pl.x, c.y - pl.y) < (CY_VEH[c.type].L / 2 + 50)) CY.mctx = { l: 'Echarle el bidón al carro', fn: () => { C.gas = Math.min(100, (C.gas || 0) + CY.CANGAS); CY.can = false; CY.myCar = c; save(); snd('pop', .5) || tone(500, .15, 'sine', .1); cyBan('¡Listo!', `El carro ya tiene ${Math.round(C.gas)} % de gasolina. Súbete y llévalo a la bomba para llenarlo.`, '#3f9a4a'); CY.hudT = 0; } }; return; }
+      if (gas < 100) for (const q of CY.gasSt) if (cyDist(q, pl) < q.r) { CY.mctx = { l: `Comprar bidón de gasolina · ${CY.CANPX} monedas`, fn: () => { if (!S.infCoins && S.coins < CY.CANPX) { cyBan('No te alcanza', 'El bidón cuesta ' + CY.CANPX + ' monedas.', '#c0392b'); return; } if (!S.infCoins) S.coins -= CY.CANPX; CY.can = true; save(); updateHUD(); snd('coin', .4) || tone(700, .1, 'triangle', .08); cyBan('Tienes un bidón de gasolina', 'Sigue la flecha amarilla hasta tu carro y échale la gasolina.', '#2f7cf6'); CY.hudT = 0; } }; break; }
+    } catch (e) { reportErr(e); } }; }
+/* flecha: con el bidón, al carro; a pie y con el carro sin gasolina, a la bomba */
+{ const _mt13 = cyMisTarget; cyMisTarget = function () { const t = _mt13.apply(this, arguments); try { const pl = CY.pl, gas = S.city && S.city.gas;
+      if (!pl.car && CY.can) { const c = cyCanCar(); if (c) return { x: c.x, y: c.y, r: 80, veh: 1 }; }
+      if (!pl.car && !CY.can && !t && gas != null && gas < 5 && CY.myCar) { const q = cyGasNear(); if (q && cyDist(q, pl) > q.r) return { x: q.x, y: q.y, r: 90, gas: 1 }; } } catch (e) { } return t; }; }
+/* el bidón rojo en la mano */
+{ const _kd13 = cyKidDraw; cyKidDraw = function (g, x, y, a, look, walk, s) { const r = _kd13.apply(this, arguments);
+    try { if (CY.can && !CY.pl.car && x === CY.pl.x && y === CY.pl.y) { g.save(); g.translate(x, y); g.rotate(a); g.translate(4, 15); g.fillStyle = '#e5483a'; g.strokeStyle = '#14142a'; g.lineWidth = 2; g.beginPath(); g.roundRect(-7, -6, 14, 12, 2); g.fill(); g.stroke(); g.fillStyle = '#ffd23f'; g.fillRect(4, -8, 4, 4); g.strokeRect(4, -8, 4, 4); g.restore(); } } catch (e) { } return r; }; }
+{ const _cc13 = cityClose; cityClose = function () { CY.can = false; return _cc13.apply(this, arguments); }; }
 
 /* ===== v287: MIS DIBUJOS =====
    Se sube la foto de una hoja con varios dibujos, se marca con el dedo un recuadro sobre cada uno
