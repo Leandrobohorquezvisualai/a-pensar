@@ -3613,7 +3613,7 @@ function puppetSVG(d, eq = {}, opt = {}) {
   if (eq.ropa === 'dorado') torso += `<polygon points="${starPts(9, 3.8, 52, 88)}" fill="#fff0b0"/>`;
   torso += `<path d="M44 66 Q52 72 60 66" stroke="${LN}" stroke-width="1.4" fill="none"/>`;
   if (shorts) torso += `<path d="M32.5 104 L71.5 104 L72 112 Q52 115 32 112Z" fill="${pants}" ${o}/>`;
-  else torso += `<path d="M32.5 103 L71.5 103 L71.5 111 L32.5 111Z" fill="${eq.ropa ? shade(pants, -0.3) : '#6b4227'}" ${o}/>${eq.ropa ? '' : `<rect x="46" y="101.5" width="11" height="11" rx="2" fill="#d9b04a" ${o}/><rect x="49" y="104.5" width="5" height="5" fill="#6b4227"/>`}`;
+  else torso += `<path d="M32.5 103 L71.5 103 L71.5 111 L32.5 111Z" fill="${eq.ropa ? shade(pants, -0.3) : '#6b4227'}" ${o}/>${eq.ropa ? '' : `<rect x="48.5" y="101.5" width="11" height="11" rx="2" fill="#d9b04a" ${o}/><rect x="51.5" y="104.5" width="5" height="5" fill="#6b4227"/>`}`;
   const capa = eq.ropa === 'capa' ? `<path d="M40 66 L66 66 L62 158 Q42 164 22 154Z" fill="${ITEM.capa.c}" ${O}/><path d="M40 66 L48 66 L34 156 Q28 156 22 154Z" fill="${shade(ITEM.capa.c, -.25)}"/>` : '';
   const back = (DG ? `<g><rect x="12" y="62" width="23" height="52" rx="10" fill="#ffd23f" ${o}/><rect x="18" y="54" width="11" height="10" rx="3" fill="#8d99a6" ${o}/><path d="M15 74 H32 M15 104 H32" stroke="#c99a1e" stroke-width="3"/><path d="M18 66 Q20 88 18 108" stroke="#fff" stroke-width="3" opacity=".6" fill="none"/></g>` : '') + (eq.acc === 'mochila' ? `<rect x="18" y="72" width="20" height="38" rx="7" fill="#2aa58c" ${o}/><rect x="20" y="90" width="15" height="15" rx="4" fill="#1e7f74"/>` : '')
     + (eq.acc === 'alas' ? `<g class="wings"><path d="M40 76 Q6 34 -6 60 Q4 66 0 76 Q14 82 8 94 Q26 96 40 84Z" fill="#fbf8f1" stroke="#c9b9a6" stroke-width="2"/></g>` : '');
@@ -12894,7 +12894,7 @@ TOASTH.f = (t) => {
 };
 
 /* ===== actualización automática en cada cambio de pantalla o checkpoint ===== */
-const BUILD_ID = '314'; let updChk = 0, updBusy = false;
+const BUILD_ID = '315'; let updChk = 0, updBusy = false;
 window.autoUpd = async function (why) {
   if (updBusy || Date.now() - updChk < 15000 || location.protocol === 'file:' || BUILD_ID.indexOf('BUILD') >= 0) return; updChk = Date.now();
   try {
