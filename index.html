@@ -12894,7 +12894,7 @@ TOASTH.f = (t) => {
 };
 
 /* ===== actualización automática en cada cambio de pantalla o checkpoint ===== */
-const BUILD_ID = '310'; let updChk = 0, updBusy = false;
+const BUILD_ID = '311'; let updChk = 0, updBusy = false;
 window.autoUpd = async function (why) {
   if (updBusy || Date.now() - updChk < 15000 || location.protocol === 'file:' || BUILD_ID.indexOf('BUILD') >= 0) return; updChk = Date.now();
   try {
@@ -18922,8 +18922,11 @@ function cytEnd2() { const el = CY.el.querySelector('#cyTut'); if (el) el.hidden
 window.__cyt = CYT;
 /* v292: botón en el Menú para salir a la ciudad desde cualquier parte del mundo */
 { const _om5 = openMenu; openMenu = function () { _om5.apply(this, arguments); try { const m = $('#modal'), l = m.querySelector('.mlist'); if (!l || m.querySelector('#mcity')) return;
-    l.insertAdjacentHTML('afterbegin', `<button class="mitem" id="mcity"><span class="mic"><svg viewBox="0 0 24 24" width="22" height="22"><rect width="24" height="24" rx="6" fill="#f29e4c"/><path d="M4 20 V10 H9 V20 M9 20 V5 H15 V20 M15 20 V12 H20 V20 M3 20 H21 M11 8 H13 M11 11 H13 M11 14 H13" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span><b>Salir a la ciudad</b><small>Carros, misiones y vecinos</small></span><span class="chev">›</span></button>`);
+    l.insertAdjacentHTML('afterbegin', `<button class="mitem" id="mcity"><span class="mic"><svg viewBox="0 0 24 24" width="22" height="22"><rect width="24" height="24" rx="6" fill="#f29e4c"/><path d="M4 20 V10 H9 V20 M9 20 V5 H15 V20 M15 20 V12 H20 V20 M3 20 H21 M11 8 H13 M11 11 H13 M11 14 H13" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span>${CY.on ? '<b>Volver a casa</b><small>Sales de la ciudad y vuelves al mundo</small>' : '<b>Salir a la ciudad</b><small>Carros, misiones y vecinos</small>'}</span><span class="chev">›</span></button>`);
     m.querySelector('#mcity').onclick = () => { sfx.tap && sfx.tap(); closeModal();
+      if (CY.on) { if (!CY.mis) { cityClose(); return; }
+        const q = openModal(`<div class="sheet"><h2>¿Volver a casa?</h2><p>Tienes una misión sin terminar. Si vuelves a casa, se cancela.</p><div class="wbtns"><button class="btn ghost" id="vcNo">Seguir en la ciudad</button><button class="btn" id="vcSi">Volver a casa</button></div></div>`, 'center');
+        q.querySelector('#vcNo').onclick = () => { sfx.tap && sfx.tap(); closeModal(); }; q.querySelector('#vcSi').onclick = () => { sfx.tap && sfx.tap(); closeModal(); cityClose(); }; return; }
       if (typeof MAP !== 'undefined' && MAP !== 'world') { toast('Primero vuelve al mundo para salir a la ciudad.', { force: true }); return; }
       if (typeof babyBusy === 'function' && babyBusy()) { babyNag(); return; }
       setTimeout(() => { try { cityOpen(); } catch (e) { reportErr(e); } }, 120); }; } catch (e) { reportErr(e); } }; }
