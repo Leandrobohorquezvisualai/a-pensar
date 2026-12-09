@@ -3556,6 +3556,10 @@ const KIDDEF = [
   { id: 'c', name: 'Leandro', adult: true, skin: '#b9825a', skin2: '#9f6c46', hair: '#0f0b09', hairHi: '#3a2e28', shirt: '#2a7a6e', shirt2: '#1d5a51', pants: '#2b2f3c', shoes: '#4a2f22', hairStyle: 'afro', size: 1.38, collar: false, eye: '#3a2214' },
 ];
 
+/* v302: Melissa, otro personaje para jugar en el iPad de Alex (comparte el avance de Alex) */
+{ const M = { id: 'm', name: 'Melissa', skin: '#c98e66', hair: '#2a1a12', hairStyle: 'long', shirt: '#1d1b20', pants: '#1f9a8f', shoes: '#8a5a3a', shades: '#9a5a2a', hoops: true, streaks: '#e9c46a', eye: '#3a2214', size: 1.18, tank: true, pat: 'zig', lips: '#c62f2b', collar: false, adult: true };
+  M.skin2 = shade(M.skin, -.12); M.hairHi = shade(M.hair, .35); M.shirt2 = shade(M.shirt, -.22); KIDDEF.push(M); }
+
 function torsoFill(d, ropa) {
   if (ropa === 'astronauta') return ['#e9eef2', '#c4cdd4'];
   if (ropa === 'dorado') return ['#e2b64e', '#b98a30'];
@@ -3582,14 +3586,15 @@ function puppetSVG(d, eq = {}, opt = {}) {
       + [5, 9, 13].map(x => `<path d="M${x} ${L + 1} L${x} ${L - 3}" stroke="${shade(skin, -.3)}" stroke-width="1"/>`).join('')
       + `<path d="M-11 -4 L11 -4 L12 24 Q0 26 -12 24Z" fill="${pc}" ${o}/><path d="M-12 20 Q0 22 12 20" stroke="${shade(pc, -.3)}" stroke-width="1.2" fill="none"/>`;
     return `<path d="M-9.5 -4 L9.5 -4 L9.5 ${L - 6} L-9.5 ${L - 6}Z" fill="${pc}" ${o}/>`
+      + (d.pat === 'zig' && !eq.ropa ? [[-5.2, d.patA || '#f0a08a'], [0, d.patB || '#7a3e2a'], [5.2, d.patA || '#f0a08a']].map(([x, col], k) => { let p = `M${x} -2`; for (let y = 2, i = 0; y <= L - 8; y += 4, i++) p += ` L${(x + (i % 2 ? -1.8 : 1.8)).toFixed(1)} ${y}`; return `<path d="${p}" stroke="${col}" stroke-width="${k === 1 ? 1.7 : 1.3}" fill="none" stroke-linejoin="round" opacity=".9"/>`; }).join('') : '')
       + `<path d="M3 2 L3 ${L - 10}" stroke="${shade(pc, -.3)}" stroke-width="1"/>`
       + `<path d="M-10 ${L - 9} L9 ${L - 9} Q20 ${L - 8} 20 ${L - 1} L20 ${L + 1} L-10 ${L + 1}Z" fill="${d.shoes || '#262223'}" ${o}/><path d="M-10 ${L - 1} L20 ${L - 1}" stroke="#f4efe6" stroke-width="2.4"/>`;
   };
   const arm = (front) => {
     const c = front ? sh : sh2, skin = front ? d.skin : d.skin2;
     let s = `<path d="M-4.5 14 L4.5 14 L4.5 38 L-4.5 38Z" fill="${skin}" ${o}/><path d="M-6.5 36 Q-7 46 0 46.5 Q7 46 6.5 37 Q6 33 0 33 Q-6 33 -6.5 36Z" fill="${skin}" ${o}/>`
-      + `<path d="M-9 -2 Q0 -8 9 -2 L9.5 18 L-9.5 18Z" fill="${c}" ${o}/>`;
-    if (!B && !eq.ropa) s += `<path d="M-9.5 13 L9.5 13 L10 19 L-10 19Z" fill="${shade(c, .1)}" ${o}/>`;
+      + (d.tank && !eq.ropa ? `<path d="M-7.5 -1 Q0 -6.5 7.5 -1 L5.6 17 L-5.6 17Z" fill="${skin}" ${o}/>` : `<path d="M-9 -2 Q0 -8 9 -2 L9.5 18 L-9.5 18Z" fill="${c}" ${o}/>`);
+    if (!B && !eq.ropa && !d.tank) s += `<path d="M-9.5 13 L9.5 13 L10 19 L-10 19Z" fill="${shade(c, .1)}" ${o}/>`;
     if (front && eq.acc === 'reloj') s += `<rect x="-5.5" y="29" width="11" height="6" rx="2" fill="#e2b64e" ${o}/>`;
     return s;
   };
@@ -3613,7 +3618,8 @@ function puppetSVG(d, eq = {}, opt = {}) {
     + `<g class="eyes">` + eye(60, 41, 6.2, 6.8, B ? 4.3 : 4) + eye(74.5, 40, 4.4, 6.2, B ? 3.2 : 3) + `</g><g class="eyc"><path d="M54 43 Q60 35 66 43 M70.5 42 Q74.5 35.5 78.5 42" stroke="${LN}" stroke-width="2.6" fill="none" stroke-linecap="round"/></g>`
     + `<g class="br br-n"><path d="M53 ${B ? 31 : 32} Q60 ${B ? 28 : 29} 66 ${B ? 31 : 32}" stroke="${browC}" stroke-width="${B ? 3 : 2.6}" fill="none" stroke-linecap="round"/><path d="M72 ${B ? 30.5 : 31.5} Q76.5 ${B ? 28.5 : 29.5} 80 ${B ? 31 : 32}" stroke="${browC}" stroke-width="${B ? 2.6 : 2.2}" fill="none" stroke-linecap="round"/></g><g class="br br-s"><path d="M53 32 Q60 31.5 66 27.5" stroke="${browC}" stroke-width="${B ? 3 : 2.6}" fill="none" stroke-linecap="round"/><path d="M72 27.5 Q76 29 80 32" stroke="${browC}" stroke-width="${B ? 2.6 : 2.2}" fill="none" stroke-linecap="round"/></g>`
     + `<path d="M70 45 Q74.5 50 70 52" stroke="${shade(d.skin2, -.25)}" stroke-width="1.6" fill="none" stroke-linecap="round"/>`
-    + `<g class="mx m-happy"><path d="M60 55.5 Q66.5 61.5 74 54.5 Q66.5 58 60 55.5Z" fill="#c4372e" stroke="#7a2418" stroke-width="1.3" stroke-linejoin="round"/></g>`
+    + (d.lips ? `<g class="mx m-happy"><path d="M60.2 56.2 Q66.6 57.2 73.6 55.2 Q71.6 60.6 66.6 60.9 Q62 60.6 60.2 56.2Z" fill="${d.lips}" stroke="${shade(d.lips, -.42)}" stroke-width="1.2" stroke-linejoin="round"/><path d="M60 56 Q62.6 53.4 65.4 54.6 Q67 53.6 68.6 54.3 Q71.6 53.2 73.8 55.1 Q66.6 56.6 60 56Z" fill="${shade(d.lips, -.18)}" stroke="${shade(d.lips, -.42)}" stroke-width="1.2" stroke-linejoin="round"/><path d="M60.4 56.1 Q66.6 57.1 73.4 55.3" stroke="${shade(d.lips, -.5)}" stroke-width="1" fill="none"/><path d="M64.6 58.4 Q66.6 59.1 68.8 58.3" stroke="${shade(d.lips, .25)}" stroke-width="1" fill="none" stroke-linecap="round"/></g>`
+      : `<g class="mx m-happy"><path d="M60 55.5 Q66.5 61.5 74 54.5 Q66.5 58 60 55.5Z" fill="#c4372e" stroke="#7a2418" stroke-width="1.3" stroke-linejoin="round"/></g>`)
     + `<g class="mx m-laugh"><path d="M58.5 53 Q66.5 67 75.5 52 Q66.5 55.5 58.5 53Z" fill="#7a2418" stroke="#5a180f" stroke-width="1.3" stroke-linejoin="round"/><path d="M62.5 60 Q67 64 71.5 59.5 Q67 58 62.5 60Z" fill="#e0675a"/><path d="M60 54.2 Q66.5 56.2 74 53.3" stroke="#fff" stroke-width="2" fill="none"/></g>`
     + `<g class="mx m-o"><ellipse cx="67" cy="57" rx="3.6" ry="4.6" fill="#7a2418"/></g>`
     + `<g class="mx m-sad"><path d="M61 59 Q67 53.5 73.5 58.5" stroke="#7a2418" stroke-width="2.4" fill="none" stroke-linecap="round"/></g>`
@@ -3639,10 +3645,10 @@ function puppetSVG(d, eq = {}, opt = {}) {
   let nearS = '', farS = '';
   if (d.streaks) { const c = d.streaks, hi = shade(c, .45), lo = shade(c, -.22);
     const near = 'M51 9 Q38 12 34.5 29 Q32 43 35 55 Q37.5 66 34 76 Q32 85 37 92 Q41.5 82 41.5 73 Q43.5 62 41 52 Q39 42 41.5 32 Q44.5 20 55 12.5Z';
-    const far = 'M57 9 Q74 10 81 24 Q85.5 36 83.5 48 Q82 58 84.5 66 Q85.5 73 82 79 Q79.5 71 79.8 64 Q78.6 56 80 46 Q81.5 36 77.5 27 Q72 16 59 12.5Z';
+    const far = 'M61.5 9 Q78.5 10 85.5 24 Q90 36 88 48 Q86.5 58 89 66 Q90 73 86.5 79 Q84 71 84.3 64 Q83.1 56 84.5 46 Q86 36 82 27 Q76.5 16 63.5 12.5Z';
     const MK = `<defs><linearGradient id="stkg" x1="0" y1="8" x2="0" y2="44" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".55" stop-color="#fff" stop-opacity=".75"/><stop offset="1" stop-color="#fff"/></linearGradient><mask id="stkm" maskUnits="userSpaceOnUse" x="0" y="0" width="110" height="120"><rect x="0" y="0" width="110" height="120" fill="url(#stkg)"/></mask></defs>`;
     nearS = MK + `<g mask="url(#stkm)"><path d="${near}" fill="${c}" ${o}/><path d="M46 14 Q38.5 22 37.5 34 Q36.5 46 38.5 56 Q40 66 37.5 78" stroke="${hi}" stroke-width="1.6" fill="none" stroke-linecap="round"/><path d="M40.5 40 Q39.8 48 40.6 54" stroke="${lo}" stroke-width="1" fill="none" stroke-linecap="round"/></g>`;
-    farS = MK + `<g mask="url(#stkm)"><path d="${far}" fill="${c}" ${o}/><path d="M66 12.5 Q78 18 81 30 Q83 40 81.6 50 Q81 60 82.6 68" stroke="${hi}" stroke-width="1.4" fill="none" stroke-linecap="round"/></g>`; }
+    farS = MK + `<g mask="url(#stkm)"><path d="${far}" fill="${c}" ${o}/><path d="M70.5 12.5 Q82.5 18 85.5 30 Q87.5 40 86.1 50 Q85.5 60 87.1 68" stroke="${hi}" stroke-width="1.4" fill="none" stroke-linecap="round"/></g>`; }
   face += hair + `<path d="M29 40 Q23 40 24 47 Q25 53 31 52" fill="${d.skin}" ${o}/><path d="M28 44 Q26 47 29 49" stroke="${d.skin2}" stroke-width="1.3" fill="none"/>`;
   /* v295: detalles de los jugadores nuevos: barba, aretes, gafas de sol en la cabeza */
   if (d.beard) face += `<path d="M57 59 Q66 70 76 57 Q77 66 70 70 Q63 73 58 68 Q55 64 57 59Z" fill="${d.hair}" opacity=".9"/><path d="M62 53.5 Q67.5 51.5 73 53" stroke="${d.hair}" stroke-width="2.2" fill="none" stroke-linecap="round" opacity=".85"/>`;
@@ -4210,10 +4216,10 @@ try { if (!S.mig288L) { const mig = (o) => { if (!o || !o.done) return; GAMES.fo
     mig(S); mig(S._kid); mig(S._leo); S.mig288L = 1; save(); } } catch (e) { }
 const NS = 'http://www.w3.org/2000/svg';
 const clampN = (v, a, b) => Math.max(a, Math.min(b, v));
-if (!S.names.c) S.names.c = 'Leandro'; if (!S.eq.c) S.eq.c = {};
+if (!S.names.c) S.names.c = 'Leandro'; if (!S.eq.c) S.eq.c = {}; if (!S.names.m) S.names.m = 'Melissa'; if (!S.eq.m) S.eq.m = {};
 /* v295: el personaje propio de un jugador nuevo */
 if (S.look && !KIDDEF.some(k => k.id === S.look.id)) KIDDEF.push(S.look);
-const devKids = () => S.dev === 'u' ? ['u'] : S.dev ? [S.dev, 'c'] : ['a', 'b', 'c'];
+const devKids = () => S.dev === 'u' ? ['u'] : S.dev === 'b' ? ['b', 'm', 'c'] : S.dev ? [S.dev, 'c'] : ['a', 'b', 'c'];
 const other = () => S.char === 'c' ? (S.dev || 'a') : S.char === 'a' ? 'b' : 'a';
 const DEF = (id) => KIDDEF.find(k => k.id === id);
 
@@ -12880,7 +12886,7 @@ TOASTH.f = (t) => {
 };
 
 /* ===== actualización automática en cada cambio de pantalla o checkpoint ===== */
-const BUILD_ID = '300'; let updChk = 0, updBusy = false;
+const BUILD_ID = '302'; let updChk = 0, updBusy = false;
 window.autoUpd = async function (why) {
   if (updBusy || Date.now() - updChk < 15000 || location.protocol === 'file:' || BUILD_ID.indexOf('BUILD') >= 0) return; updChk = Date.now();
   try {
@@ -19290,7 +19296,6 @@ window.__av = { avPack, avRead, avApply };
 const PF_FOTO = [
   { skin: '#e2ae86', hair: '#1c1310', hairStyle: 'swoop', shirt: '#a8222c', pants: '#3f5f93', shoes: '#2b2829', beard: true, eye: '#3a2214', size: 1.22 },
   { skin: '#f4d0b4', hair: '#a87a4a', hairStyle: 'bun', shirt: '#1d1b20', pants: '#1d1b20', shoes: '#2b2829', hoops: true, eye: '#5a6a3a', size: 1.2 },
-  { skin: '#c98e66', hair: '#2a1a12', hairStyle: 'long', shirt: '#f4f1ea', pants: '#1f9a8f', shoes: '#8a5a3a', shades: '#9a5a2a', hoops: true, streaks: '#e9c46a', eye: '#3a2214', size: 1.18 },
 ];
 const PF_R = {
   skin: ['#f6d2b4', '#f2c8a4', '#e2ae86', '#c88f66', '#a96f4a', '#7d4f33', '#5b3a26'],
@@ -19395,6 +19400,8 @@ setTimeout(() => { try { pfRemember();
 window.__pf = { PERFIL, pfAuth, pfSwitch, pfRand, PF_FOTO, pfLogout };
 /* v297: quien ya la había elegido recibe los mechones monos (antes morados) */
 try { if (S.look && S.look.hairStyle === 'long' && S.look.shades === '#9a5a2a' && S.look.streaks !== '#e9c46a') { S.look.streaks = '#e9c46a'; const k = KIDDEF.find(q => q.id === 'u'); if (k) k.streaks = '#e9c46a'; save(); pfRemember(); setTimeout(() => { try { buildWorld(); updateHUD(); } catch (e) { } }, 60); } } catch (e) { }
+/* v301: blusa negra sin mangas, pantalón con textura y boca como en la foto (también para quien ya la había elegido) */
+try { const L = S.look; if (L && L.hairStyle === 'long' && L.shades === '#9a5a2a' && !L.pat) { Object.assign(L, { shirt: '#1d1b20', shirt2: shade('#1d1b20', -.22), tank: true, pat: 'zig', lips: '#c62f2b' }); const k = KIDDEF.findIndex(q => q.id === 'u'); if (k >= 0) KIDDEF[k] = L; save(); pfRemember(); setTimeout(() => { try { buildWorld(); updateHUD(); } catch (e) { } }, 80); } } catch (e) { }
 
 /* ===== v254: rendimiento. Las animaciones que no se ven no corren =====
    Medido: con las ~190 animaciones infinitas del mundo andando a la vez (casi todas fuera de pantalla) el mundo iba a menos de la mitad
