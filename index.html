@@ -12894,7 +12894,7 @@ TOASTH.f = (t) => {
 };
 
 /* ===== actualización automática en cada cambio de pantalla o checkpoint ===== */
-const BUILD_ID = '313'; let updChk = 0, updBusy = false;
+const BUILD_ID = '314'; let updChk = 0, updBusy = false;
 window.autoUpd = async function (why) {
   if (updBusy || Date.now() - updChk < 15000 || location.protocol === 'file:' || BUILD_ID.indexOf('BUILD') >= 0) return; updChk = Date.now();
   try {
@@ -19418,7 +19418,7 @@ function pfAuth(tab) {
     if (!p || !p.pw) return err(fI, 'No hay ninguna cuenta con ese usuario o correo en este iPad.');
     if (await pfHash(p.salt, pw) !== p.pw) return err(fI, 'La contraseña no es correcta.');
     sfx.ok && sfx.ok(); closeModal(); pfSwitch(p.id); };
-  $('#pfguest', m).onclick = () => { sfx.tap && sfx.tap(); const g = PERFIL.list.find(q => q && q.guest); if (g) { closeModal(); pfSwitch(g.id); } else pfPick('Invitado', { guest: true }); };
+  $('#pfguest', m).onclick = () => { sfx.tap && sfx.tap(); const g = PERFIL.list.find(q => q && q.guest); pfPick(g ? g.name : 'Invitado', { guest: true, gid: g ? g.id : null }); };
   const av = m.querySelector('#pfav'); if (av) av.onclick = () => { try { avImport(); } catch (e) { reportErr(e); } };
 }
 /* paso 2: el personaje */
@@ -19428,7 +19428,8 @@ function pfPick(name, acct, relook) {
     <div class="pfgrid" id="pfg"></div>
     <div class="wbtns"><button class="btn ghost" id="pfdice">🎲 Otros al azar</button><button class="btn" id="pfgo" disabled>¡A jugar!</button></div>
     <button class="pfback" id="pfb">‹ Volver</button></div>`, 'full');
-  const draw = () => { const all = PF_FOTO.concat(rnd); $('#pfg', m).innerHTML = all.map((L, k) => `<button class="pfc${sel === L ? ' on' : ''}${k < PF_FOTO.length ? ' foto' : ''}" data-k="${k}">${pfPupSVG(L, 'pfpup')}</button>`).join('');
+  const extra = acct && acct.guest ? KIDDEF.filter(k => k.id === 'm').map(k => { const o = Object.assign({}, k); delete o.id; delete o.name; return o; }) : [];
+  const draw = () => { const all = extra.concat(PF_FOTO, rnd); $('#pfg', m).innerHTML = all.map((L, k) => `<button class="pfc${sel === L ? ' on' : ''}${k < PF_FOTO.length + extra.length ? ' foto' : ''}" data-k="${k}">${pfPupSVG(L, 'pfpup')}</button>`).join('');
     m.querySelectorAll('#pfg [data-k]').forEach(b => b.onclick = () => { sfx.tap && sfx.tap(); sel = all[+b.dataset.k]; $('#pfgo', m).disabled = false; draw(); }); };
   draw();
   $('#pfdice', m).onclick = () => { sfx.tap && sfx.tap(); const keep = rnd.includes(sel) ? sel : null; rnd = [0, 1, 2, 3, 4, 5].map(() => pfRand()); if (keep) rnd[0] = keep; draw(); };
@@ -19440,7 +19441,9 @@ async function pfCreate(name, L, acct) {
   const id = 'p' + Date.now().toString(36), look = pfFull(L, 'u');
   const nS = { char: 'u', dev: 'u', names: { a: 'Luc', b: 'Alex', c: 'Leandro', u: name }, eq: { a: {}, b: {}, c: {}, u: {} }, look, coins: 0, owned: [], done: {}, reads: 0, mig272: 1, pfNew: 1 };
   try { localStorage.setItem('apensar-mundo-v1@' + id, JSON.stringify(nS)); } catch (e) { toast('No hay espacio en este iPad para otro jugador', { force: true }); return; }
-  if (acct.guest) { PERFIL.list.push({ id, name, look, guest: true }); return pfSwitch(id); }
+  if (acct.guest) { const g = acct.gid && PERFIL.list.find(q => q.id === acct.gid);
+    if (g) { try { const k = 'apensar-mundo-v1@' + g.id, o = JSON.parse(localStorage.getItem(k) || '{}'); o.look = look; localStorage.setItem(k, JSON.stringify(o)); } catch (e) { } g.look = look; if (PERFIL.act === g.id) S.look = look; return pfSwitch(g.id); }
+    PERFIL.list.push({ id, name, look, guest: true }); return pfSwitch(id); }
   const salt = Math.random().toString(36).slice(2, 10), pw = await pfHash(salt, acct.pw);
   PERFIL.list.push({ id, name, look, user: acct.user, email: acct.email || '', salt, pw }); pfSwitch(id);
 }
