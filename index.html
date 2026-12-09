@@ -2606,6 +2606,46 @@ body.city #toasts{z-index:44}
 #cytMapN{background:#ffd23f;border:3px solid #14142a;border-radius:12px;padding:6px 9px!important;font-size:14px!important}
 #cytMapN[hidden],#cytAgain[hidden]{display:none}
 #cytMapN strong{display:block;color:#2f7cf6;font:900 15px "Archivo Black",sans-serif}#cytMapN b{display:inline}
+/* v294: los ejercicios de las misiones, dentro de la ciudad */
+body.cypz #city>*:not(canvas){visibility:hidden!important}
+.mwrap.full.cyin{background:radial-gradient(ellipse at 50% 58%,rgba(20,20,42,0) 55%,rgba(20,20,42,.26) 100%)}
+.cyin .watchers{display:none}
+.cyin>.act{gap:8px;align-items:center;padding-bottom:14px}
+.cyin .bar{align-self:stretch;background:#fbf6ec;border:4px solid #14142a;border-radius:18px;padding:5px 12px 5px 6px;box-shadow:0 6px 0 rgba(20,20,42,.3)}
+.cyin .bar h1{color:#14142a;text-shadow:none;font-size:clamp(18px,2.6vw,25px)}
+.cyin .bar .back{width:46px;height:46px}
+.cyin .bar h1{display:flex;flex-direction:column;justify-content:center;line-height:1.1;min-width:0}.cyin .bar h1 small{font:800 14px/1.25 Nunito,system-ui,sans-serif;color:#4a4458;letter-spacing:0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin-top:2px}
+.cyin .stage{position:relative;flex:none;width:fit-content;max-width:100%;margin:30px auto 0;padding:18px 22px 14px;border:5px solid #14142a;border-radius:20px;box-shadow:10px 12px 0 rgba(20,20,42,.32);background-color:#e6dcc8;gap:10px;justify-content:flex-start}
+.cyin.cyfirst .stage{animation:cypzin .55s cubic-bezier(.2,1.25,.4,1)}
+@keyframes cypzin{0%{transform:scale(.55);opacity:0}100%{transform:none;opacity:1}}
+.cyin .stage::before{content:attr(data-sign);position:absolute;left:16px;top:-29px;height:26px;line-height:26px;background:#14142a;color:#fbf8f1;font:900 14px/26px "Archivo Black",sans-serif;padding:0 12px;border-radius:10px 10px 0 0;letter-spacing:.6px;white-space:nowrap}
+.cyin .grq,.cyin .hint,.cyin .dedh,.cyin .vq,.cyin .grmsg:not(:empty){background:#fbf6ec;color:#14142a;border:3px solid #14142a;border-radius:12px;padding:5px 12px;text-shadow:none;opacity:1}
+.cyin .grmsg:not(:empty){color:#1f7a45}.cyin .grmsg.bad:not(:empty){color:#c0392b}
+.cyin .vq b{color:#c0392b}
+.cyin .npbtn{margin:6px auto 0;background:#fbf6ec;border:3px solid #14142a;color:#14142a}
+.cyin .card,.cyin .rgbox,.cyin .rc,.cyin .tanbox>*{border-color:#14142a}
+/* cada sitio */
+.job-parq .stage{background-color:#62676f;box-shadow:inset 0 0 0 5px #62676f,inset 0 0 0 9px #fbf8f1,10px 12px 0 rgba(20,20,42,.32);padding:24px 28px 20px}
+.job-parq .rhb{border-color:#fbf8f1;background:#6d727c;border-radius:6px}
+.job-lancha .stage{background-color:#7fd0ee;box-shadow:inset 0 0 0 9px #e8d6a0,10px 12px 0 rgba(20,20,42,.32);padding:26px 30px;background-image:radial-gradient(ellipse 26px 5px at 50% 50%,rgba(255,255,255,.5) 60%,transparent 62%);background-size:120px 64px}
+.job-lancha .mazebox{background:none;box-shadow:none;border:0;width:min(560px,84vw,calc(100dvh - 250px))}.job-lancha .mazebox svg{filter:none}.job-mural .tanbox{width:min(940px,90vw)}.job-mural .tanbox svg{max-height:calc(100dvh - 270px)}
+.job-robot .stage{background-color:#8fa3b5;background-image:linear-gradient(rgba(20,20,42,.1) 2px,transparent 2px),linear-gradient(90deg,rgba(20,20,42,.1) 2px,transparent 2px);background-size:64px 64px}
+.job-taxi .stage{background-color:#d9d2c4;background-image:linear-gradient(rgba(20,20,42,.09) 2px,transparent 2px),linear-gradient(90deg,rgba(20,20,42,.09) 2px,transparent 2px);background-size:58px 58px;border-top:14px solid #f6c21c;padding-bottom:8px}
+.job-taxi .stage::before{background:#f6c21c;color:#14142a;top:-40px;border:4px solid #14142a;border-bottom:0;height:24px;line-height:24px}
+.job-taxi .gropts{background:none;box-shadow:none;padding-bottom:62px;gap:22px}
+.job-taxi .gropts .opt{position:relative;overflow:visible}
+.cyped{position:absolute;left:50%;bottom:-64px;width:58px;height:58px;margin-left:-29px;pointer-events:none}
+.job-bus .stage{background-color:#2f7cf6;padding-right:96px}
+.job-bus .stage::before{background:#2f7cf6;border:4px solid #14142a;border-bottom:0;top:-35px}
+.cyqueue{position:absolute;right:20px;top:50%;margin-top:-90px;display:flex;flex-direction:column;gap:12px}.cyqueue .cyped{position:static;margin:0}
+.job-caso .stage{background-color:#c89b6a;background-image:radial-gradient(rgba(90,56,24,.35) 1.6px,transparent 2px);background-size:13px 13px;box-shadow:inset 0 0 0 7px #7a4f2a,10px 12px 0 rgba(20,20,42,.32);padding:24px 28px 18px}
+.job-mural .stage{background-color:#b5573f;background-image:linear-gradient(rgba(60,20,12,.4) 3px,transparent 3px),linear-gradient(90deg,rgba(60,20,12,.4) 3px,transparent 3px);background-size:68px 30px}
+.job-agua .stage{background-color:#2a8fd6;background-image:radial-gradient(circle at 20px 20px,rgba(255,255,255,.2) 7px,transparent 8px);background-size:60px 60px}
+.job-pintura .stage{background-color:#fbf6ec;background-image:radial-gradient(circle at 4% 8%,#e5483a 26px,transparent 27px),radial-gradient(circle at 97% 12%,#2f7cf6 22px,transparent 23px),radial-gradient(circle at 94% 95%,#ffd23f 30px,transparent 31px),radial-gradient(circle at 5% 93%,#3f9a4a 20px,transparent 21px)}
+.job-libro .stage{background-color:#8a5a33;background-image:repeating-linear-gradient(90deg,rgba(40,20,8,.16) 0 3px,transparent 3px 92px);box-shadow:inset 0 0 0 6px #5e3a1c,10px 12px 0 rgba(20,20,42,.32);padding:24px 28px 18px}
+.job-jardin .stage{background-color:#7fbf6a;background-image:repeating-linear-gradient(90deg,rgba(20,60,20,.1) 0 34px,transparent 34px 68px);box-shadow:inset 0 0 0 7px #6b4a2b,10px 12px 0 rgba(20,20,42,.32);padding:24px 28px 18px}
+@media (max-height:820px){.cyin .grq small{display:none}.cyin .rhb{width:min(400px,78vw,46vh)}.cyin .stage{margin-top:28px;padding-top:12px;padding-bottom:10px;gap:6px}.cyin>.act{padding-top:max(8px,env(safe-area-inset-top));gap:6px}.cyin .vrules{font-size:12px}.cyin .tip{font-size:15px}}
+body.cypz #modal.on{background:none}.cyin .bar h1 small{-webkit-line-clamp:3!important;font-size:13px!important}
 
 </style>
 </head>
@@ -12765,7 +12805,7 @@ TOASTH.f = (t) => {
 };
 
 /* ===== actualización automática en cada cambio de pantalla o checkpoint ===== */
-const BUILD_ID = '293'; let updChk = 0, updBusy = false;
+const BUILD_ID = '294'; let updChk = 0, updBusy = false;
 window.autoUpd = async function (why) {
   if (updBusy || Date.now() - updChk < 15000 || location.protocol === 'file:' || BUILD_ID.indexOf('BUILD') >= 0) return; updChk = Date.now();
   try {
@@ -18849,6 +18889,45 @@ function cyMotoMe() { const d = DEF(S.char) || KIDDEF[0]; return { shirt: d.shir
 { const _ts6 = cyTrafSpawn; cyTrafSpawn = function (any) { const n0 = CY.traf.length; _ts6.apply(this, arguments); try { const c = CY.traf[n0]; if (c && c.type === 'carro' && Math.random() < .3) { c.type = 'moto'; c.col = CY_MCOL[Math.random() * CY_MCOL.length | 0]; c.vm += 20;
       const P = typeof CY_PCOL !== 'undefined' ? CY_PCOL : null, pk = (a, f) => a ? a[Math.random() * a.length | 0] : f; c.rd = { shirt: pk(P && P.shirt, '#2f7cf6'), hair: '#15100d', skin: pk(P && P.skin, '#e6b48a'), shoes: '#2b2829', hat: pk(['#fbf8f1', '#14142a', '#e5483a', '#ffd23f'], '#fbf8f1') }; } } catch (e) { } }; }
 window.__moto = { cyMotoPark };
+
+/* ===== v294: LA CIUDAD — los ejercicios de las misiones se juegan DENTRO de la ciudad =====
+   Antes el ejercicio abría la pantalla normal de la actividad y tapaba todo. Ahora:
+   · la ciudad sigue viva y a la vista (carros, gente, el sitio de la misión) y la cámara se acerca al lugar;
+   · el ejercicio queda sobre una superficie del sitio: el piso del parqueadero, el agua del lago, el paradero, el muro del mural…
+   · en Hora pico la cámara se acerca hasta que los carros del tablero quedan del tamaño de los carros de la calle;
+   · en el taxi, cada tarjeta la sostiene una persona que espera en el andén.
+   Las reglas del ejercicio (oportunidades, «No puedo», premio, niveles) son las mismas de siempre. */
+const CY_PZ_SIGN = { parq: 'PARQUEADERO', taxi: 'PARADERO DE TAXIS', lancha: 'EN EL AGUA', bus: 'PARADA DE BUS', caso: 'TABLERO DE PISTAS', mural: 'EL MURO DEL MURAL', agua: 'PUESTO DE BOMBAS DE AGUA', pintura: 'TALLER DE PINTURA', robot: 'TALLER DE ROBOTS', libro: 'BIBLIOTECA', jardin: 'EL JARDÍN' };
+function cyPzJob(gid) { return Object.keys(CY_JOB).find(k => CY_JOB[k].gid === gid) || 'x'; }
+{ const _p6 = cyPuzzle; cyPuzzle = function (M, s) { const pl = CY.pl; CY.pz = { x: s && s.x != null ? s.x : pl.x, y: s && s.y != null ? s.y : pl.y, job: cyPzJob(M.gid), c: null, n: 0 }; return _p6.apply(this, arguments); }; }
+{ const _pl6 = playLevel; playLevel = function () { const r = _pl6.apply(this, arguments); try { if (actCtx && actCtx.city && CY.on) cyPzDress(); } catch (e) { reportErr(e); } return r; }; }
+function cyPzPed(seed) { const c = document.createElement('canvas'), R = rng(seed), pk = (a) => a[R() * a.length | 0]; c.width = 96; c.height = 96; c.className = 'cyped';
+  const g = c.getContext('2d'); g.scale(2, 2); cyKidDraw(g, 24, 26, -Math.PI / 2, { shirt: pk(CY_PCOL.shirt), hair: pk(CY_PCOL.hair), skin: pk(CY_PCOL.skin), shoes: '#2b2829' }, 0, 1.15); return c; }
+function cyPzDress() {
+  const m = $('#modal'), w = m.firstElementChild, st = w && w.querySelector('#stage'); if (!st) return;
+  const pl = CY.pl, pz = CY.pz || (CY.pz = { x: pl.x, y: pl.y, job: cyPzJob(GAMES[actCtx.gi].id), c: null, n: 0 });
+  w.classList.add('cyin', 'job-' + pz.job); if (!pz.n++) w.classList.add('cyfirst'); document.body.classList.add('cypz');
+  st.dataset.sign = CY_PZ_SIGN[pz.job] || 'EN LA CALLE'; pz.el = st; pz.rt = 0;
+  /* el texto de la misión va dentro del letrero de arriba, para dejarle el espacio al ejercicio */
+  const tip = w.querySelector('.act>.tip'), h1 = w.querySelector('.bar h1'); if (tip && h1 && !h1.querySelector('small')) { const sm = document.createElement('small'); sm.textContent = tip.textContent.trim(); h1.appendChild(sm); tip.remove(); }
+  /* si no cabe en la pantalla, se encoge un poco (solo los ejercicios de tocar; los de arrastrar ya caben) */
+  st.style.zoom = ''; if (!['robot', 'mural', 'lancha', 'parq'].includes(pz.job)) requestAnimationFrame(() => { try { const a = w.querySelector('.act'), over = a.scrollHeight - w.clientHeight, h = st.getBoundingClientRect().height; if (over > 2 && h > 0) st.style.zoom = Math.max(.72, (h - over - 4) / h).toFixed(3); } catch (e) { } });
+  if (pz.job === 'taxi') st.querySelectorAll('.gropts .opt').forEach((b, i) => { b.appendChild(cyPzPed(actCtx.lv * 31 + i * 7 + 3)); });
+  if (pz.job === 'bus') { const row = st.querySelector('.seqrow'); if (row) { const q = document.createElement('div'); q.className = 'cyqueue'; for (let i = 0; i < 3; i++) q.appendChild(cyPzPed(actCtx.lv * 17 + i * 5 + 1)); st.appendChild(q); } }
+}
+function cyPzEnd() { CY.pz = null; document.body.classList.remove('cypz'); }
+/* la cámara va al sitio del ejercicio (y en Hora pico se acerca hasta igualar el tamaño de los carros) */
+{ const _d6 = cyDraw; cyDraw = function () { const pz = CY.pz; if (!pz) return _d6();
+    if (!(typeof actCtx !== 'undefined' && actCtx && actCtx.city)) { cyPzEnd(); return _d6(); }
+    try { const cam = CY.cam; if (!pz.c) pz.c = { x: cam.x, y: cam.y, z: cam.z };
+      const now = performance.now(); if (!pz.rt || now - pz.rt > 400) { pz.rt = now; const e = pz.el && pz.el.isConnected ? pz.el : null; if (e) { const r = e.getBoundingClientRect(), cr = CY.el.getBoundingClientRect(); pz.bx = r.left + r.width / 2 - cr.left - cr.width / 2; pz.by = r.top + r.height / 2 - cr.top - cr.height / 2;
+          const rh = e.querySelector('.rhb'); pz.z = rh ? cyClamp(rh.getBoundingClientRect().width / 6 * 2 * .92 / 84, CY.zb, CY.zb * 2.2) : CY.zb * 1.12; } }
+      const z = pz.z || CY.zb, k = .09; pz.c.z += (z - pz.c.z) * k; pz.c.x += (pz.x - (pz.bx || 0) / pz.c.z - pz.c.x) * k; pz.c.y += (pz.y - (pz.by || 0) / pz.c.z - pz.c.y) * k;
+      cam.x = pz.c.x; cam.y = pz.c.y; cam.z = pz.c.z; } catch (e) { }
+    return _d6(); }; }
+{ const _cc6 = cityClose; cityClose = function () { cyPzEnd(); return _cc6.apply(this, arguments); }; }
+/* en la misión de la lancha el laberinto siempre es de agua y bote */
+{ const _mz6 = RENDER.maze; RENDER.maze = function (st, P) { try { if (actCtx && actCtx.city) P.theme = 0; } catch (e) { } return _mz6.apply(this, arguments); }; }
 
 /* ===== v287: MIS DIBUJOS =====
    Se sube la foto de una hoja con varios dibujos, se marca con el dedo un recuadro sobre cada uno
