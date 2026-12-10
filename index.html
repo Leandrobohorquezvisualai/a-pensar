@@ -2689,6 +2689,21 @@ body.cypz #modal.on{background:none}.cyin .bar h1 small{-webkit-line-clamp:3!imp
 .pfguest{min-height:50px;font-size:17px}
 body.aimc #game{cursor:crosshair}
 #cyDrv{background:#ffe98a}#cyDrv b{font-weight:900}
+/* v320: controles del carro en la ciudad */
+#city.incar #cyJoy,#city.incar #cyB{display:none!important}
+#cyPed{position:absolute;left:max(24px,env(safe-area-inset-left));bottom:max(26px,env(safe-area-inset-bottom));display:flex;gap:14px;align-items:flex-end}
+#cyPed[hidden],#cyWheel[hidden],#cyArrs[hidden]{display:none}
+#cyPed button{width:112px;border:4px solid #14142a;border-radius:22px;color:#fbf8f1;font:900 17px "Archivo Black",sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;box-shadow:0 7px 0 rgba(20,20,42,.35);touch-action:none;user-select:none;-webkit-user-select:none}
+#cyPed button span{font-size:34px;line-height:1}
+#cyAcc{height:168px;background:#3f9a4a}#cyBrk{height:128px;background:#c0392b}
+#cyPed button.dn,#cyArrs button.dn{transform:translateY(5px);box-shadow:0 2px 0 rgba(20,20,42,.35);filter:brightness(1.12)}
+#cyWheel{position:absolute;right:max(22px,env(safe-area-inset-right));bottom:max(22px,env(safe-area-inset-bottom));width:200px;height:220px;display:flex;flex-direction:column;align-items:center;touch-action:none;user-select:none;-webkit-user-select:none}
+#cyWheel svg{width:200px;height:200px;filter:drop-shadow(0 6px 0 rgba(20,20,42,.3))}
+#cyWheel b{font:900 14px "Archivo Black",sans-serif;color:#fbf8f1;text-shadow:0 2px 0 #14142a;margin-top:-6px}
+#cyArrs{position:absolute;right:max(24px,env(safe-area-inset-right));bottom:max(26px,env(safe-area-inset-bottom));display:flex;gap:14px}
+#cyArrs button{width:112px;height:112px;border-radius:24px;border:4px solid #14142a;background:#fbf6ec;color:#14142a;font:900 42px "Archivo Black",sans-serif;box-shadow:0 7px 0 rgba(20,20,42,.35);touch-action:none}
+#city.incar #cyBtns{bottom:calc(max(22px,env(safe-area-inset-bottom)) + 236px);right:max(22px,env(safe-area-inset-right));flex-direction:column;align-items:flex-end;gap:12px}
+#city.incar #cyBtns button{min-width:96px;height:84px!important;font-size:15px}
 
 </style>
 </head>
@@ -12895,7 +12910,7 @@ TOASTH.f = (t) => {
 };
 
 /* ===== actualización automática en cada cambio de pantalla o checkpoint ===== */
-const BUILD_ID = '319'; let updChk = 0, updBusy = false;
+const BUILD_ID = '320'; let updChk = 0, updBusy = false;
 window.autoUpd = async function (why) {
   if (updBusy || Date.now() - updChk < 15000 || location.protocol === 'file:' || BUILD_ID.indexOf('BUILD') >= 0) return; updChk = Date.now();
   try {
@@ -18085,15 +18100,41 @@ function cyCircles(c) { const V = CY_VEH[c.type], r = V.W / 2, o = V.L / 2 - r, 
 
 /* ---------- dibujo de personas y carros ---------- */
 function cyKidDraw(g, x, y, a, d, walk, sc, hop) {
+  /* v320: vista desde arriba más parecida a cada personaje: peinado (largo, moño, afro, puntas), mechones, gafas en la cabeza,
+     camiseta con mangas o esqueleto, pantalón o pantaloneta y zapatos */
   g.save(); g.translate(x, y); if (hop) g.scale(1 + hop * .25, 1 + hop * .25); g.rotate(a); g.scale(sc, sc);
-  const sw = Math.sin(walk) * 7, E = (cx, cy, rx, ry) => { g.beginPath(); g.ellipse(cx, cy, rx, ry, 0, 0, 7); g.fill(); };
-  g.fillStyle = 'rgba(20,20,42,.22)'; E(-2, 3, 13, 16);
-  g.fillStyle = d.shoes || '#2b2829'; E(sw, -7, 6.5, 4.5); E(-sw, 7, 6.5, 4.5);
-  g.fillStyle = d.skin; E(-sw * .8, -15, 4.5, 4.5); E(sw * .8, 15, 4.5, 4.5);
-  g.fillStyle = d.shirt; g.strokeStyle = CY_K; g.lineWidth = 2.2; g.beginPath(); g.ellipse(0, 0, 9, 15.5, 0, 0, 7); g.fill(); g.stroke();
-  g.fillStyle = d.skin; g.beginPath(); g.arc(2, 0, 10, 0, 7); g.fill(); g.stroke();
-  g.fillStyle = d.hair; g.beginPath(); g.arc(2, 0, 10, .95, 2 * Math.PI - .95); g.closePath(); g.fill(); g.stroke();
-  if (d.hat) { g.fillStyle = d.hat; g.beginPath(); g.arc(1, 0, 8, 0, 7); g.fill(); g.stroke(); }
+  const sw = Math.sin(walk) * 7, E = (cx, cy, rx, ry, f, st) => { g.beginPath(); g.ellipse(cx, cy, rx, ry, 0, 0, 7); if (f) { g.fillStyle = f; g.fill(); } if (st) g.stroke(); };
+  const K = CY_K, hs = d.hairStyle || 'swoop', pants = d.pants || '#3b3a3c', legC = d.shorts ? d.skin : pants;
+  g.strokeStyle = K; g.lineJoin = 'round'; g.lineCap = 'round';
+  E(-2, 3, 13, 16, 'rgba(20,20,42,.22)');
+  /* piernas y zapatos */
+  g.lineWidth = 7.5; g.strokeStyle = K; g.beginPath(); g.moveTo(0, -5.5); g.lineTo(sw, -6.5); g.moveTo(0, 5.5); g.lineTo(-sw, 6.5); g.stroke();
+  g.lineWidth = 5; g.strokeStyle = legC; g.beginPath(); g.moveTo(0, -5.5); g.lineTo(sw, -6.5); g.moveTo(0, 5.5); g.lineTo(-sw, 6.5); g.stroke();
+  if (d.shorts) { g.strokeStyle = pants; g.lineWidth = 5.5; g.beginPath(); g.moveTo(0, -5.5); g.lineTo(sw * .35, -6); g.moveTo(0, 5.5); g.lineTo(-sw * .35, 6); g.stroke(); }
+  g.strokeStyle = K; g.lineWidth = 1.8; E(sw + 2, -6.5, 6, 4.2, d.shoes || '#2b2829', 1); E(-sw + 2, 6.5, 6, 4.2, d.shoes || '#2b2829', 1);
+  /* brazos */
+  const tank = !!d.tank; g.lineWidth = 1.8;
+  E(-sw * .8, -17, 4.6, 4.6, d.skin, 1); E(sw * .8, 17, 4.6, 4.6, d.skin, 1);
+  /* cuerpo y hombros */
+  g.lineWidth = 2.2; E(-1, 0, 10, 16.5, tank ? d.skin : d.shirt, 1);
+  if (tank) { E(-1, 0, 9, 11.5, d.shirt); g.beginPath(); g.ellipse(-1, 0, 10, 16.5, 0, 0, 7); g.stroke(); }
+  else { g.lineWidth = 1.6; E(-1, -13.5, 5.4, 4.4, d.shirt2 || d.shirt, 1); E(-1, 13.5, 5.4, 4.4, d.shirt2 || d.shirt, 1); }
+  /* pelo que cae por la espalda (largo) */
+  g.lineWidth = 2.2;
+  if (hs === 'long') { g.fillStyle = d.hair; g.beginPath(); g.moveTo(1, -9.5); g.quadraticCurveTo(-14, -11, -17, -2); g.quadraticCurveTo(-18, 4, -13, 9); g.quadraticCurveTo(-6, 11, 1, 9.5); g.closePath(); g.fill(); g.stroke(); }
+  /* cabeza */
+  E(2.5, 0, 9, 9, d.skin, 1);
+  g.fillStyle = d.hair; g.beginPath();
+  if (hs === 'afro') { g.arc(1, 0, 12, .95, 2 * Math.PI - .95); g.closePath(); g.fill(); g.stroke(); g.fillStyle = d.hairHi || d.hair; g.globalAlpha = .55; for (const [px, py] of [[-6, -5], [-3, 6], [-8, 2], [2, -8]]) { g.beginPath(); g.arc(px, py, 2.4, 0, 7); g.fill(); } g.globalAlpha = 1; }
+  else { g.arc(2, 0, 9.4, hs === 'long' ? 1.05 : 1.2, 2 * Math.PI - (hs === 'long' ? 1.05 : 1.2)); g.closePath(); g.fill(); g.stroke();
+    if (hs === 'spiky') { g.beginPath(); for (let k = 0; k < 7; k++) { const t0 = 2.0 + k * .33, r0 = 9.5, r1 = 14; g.moveTo(2 + Math.cos(t0 - .14) * r0, Math.sin(t0 - .14) * r0); g.lineTo(2 + Math.cos(t0) * r1, Math.sin(t0) * r1); g.lineTo(2 + Math.cos(t0 + .14) * r0, Math.sin(t0 + .14) * r0); } g.fill(); g.stroke(); }
+    if (hs === 'bun') { E(-9, 0, 5.2, 5.2, d.hair, 1); }
+    if (d.hairHi) { g.strokeStyle = d.hairHi; g.lineWidth = 1.6; g.beginPath(); g.arc(1, 0, 6, 2.4, 3.6); g.stroke(); g.strokeStyle = K; } }
+  if (d.streaks) { g.strokeStyle = d.streaks; g.lineWidth = 2.6; g.beginPath(); g.moveTo(-2, -9); g.quadraticCurveTo(6, -10.5, 10, -7); g.moveTo(-2, 9); g.quadraticCurveTo(6, 10.5, 10, 7); g.stroke(); g.strokeStyle = K; }
+  if (d.shades) { g.fillStyle = '#2b1d16'; g.strokeStyle = d.shades; g.lineWidth = 1.6; E(4, -4.5, 2.6, 3.4, '#2b1d16', 1); E(4, 4.5, 2.6, 3.4, '#2b1d16', 1); g.beginPath(); g.moveTo(4, -1.2); g.lineTo(4, 1.2); g.stroke(); g.strokeStyle = K; }
+  /* nariz: muestra hacia dónde mira */
+  E(11.6, 0, 1.8, 2.2, d.skin2 || d.skin, 0); g.fillStyle = K; E(8.4, -3, 1.1, 1.1, K); E(8.4, 3, 1.1, 1.1, K);
+  if (d.hat) { g.lineWidth = 2.2; E(1, 0, 8, 8, d.hat, 1); }
   g.restore();
 }
 function cyCarDraw(g, c) {
@@ -18376,7 +18417,7 @@ function cyDraw() {
   for (const c of CY.traf) if (inV(c, 120)) cyCarDraw(g, c);
   for (const c of (CY.cops || [])) if (inV(c, 120)) cyCarDraw(g, c);
   for (const p of CY.peds) if (inV(p, 60)) cyKidDraw(g, p.x + p.ox, p.y + p.oy, p.a, p.d, p.walk, p.sc, Math.max(0, Math.sin(Math.max(0, p.hop) / .45 * Math.PI)));
-  if (!pl.car) { const d = DEF(S.char) || KIDDEF[0]; cyKidDraw(g, pl.x, pl.y, pl.a, { shirt: d.shirt, hair: d.hair, skin: d.skin, shoes: d.shoes || d.skin2, __dib: typeof dibEl === 'function' ? dibEl('pj_' + S.char) : null }, pl.walk, d.adult ? 1.5 : 1.22); g.strokeStyle = 'rgba(255,255,255,.9)'; g.lineWidth = 3; g.beginPath(); g.arc(pl.x, pl.y, 27 + Math.sin(t * 4) * 2, 0, 7); g.stroke(); }
+  if (!pl.car) { const d = DEF(S.char) || KIDDEF[0]; cyKidDraw(g, pl.x, pl.y, pl.a, { ...d, shoes: d.shoes || d.skin2, __dib: typeof dibEl === 'function' ? dibEl('pj_' + S.char) : null }, pl.walk, d.adult ? 1.5 : 1.22); g.strokeStyle = 'rgba(255,255,255,.9)'; g.lineWidth = 3; g.beginPath(); g.arc(pl.x, pl.y, 27 + Math.sin(t * 4) * 2, 0, 7); g.stroke(); }
   if (CY.ctx && CY.ctx.car) { const c = CY.ctx.car; g.fillStyle = '#ffd23f'; g.strokeStyle = CY_K; g.lineWidth = 3; g.beginPath(); const yy = c.y - 54 + Math.sin(t * 6) * 6; g.moveTo(c.x, yy + 16); g.lineTo(c.x - 13, yy - 4); g.lineTo(c.x + 13, yy - 4); g.closePath(); g.fill(); g.stroke(); }
   /* edificios, de lejos a cerca del centro */
   const bl = []; for (const b of vis) for (const B of b.bl) { const m = (B.w || B.rx || B.r || 0) + (B.h || B.ry || 0) + B.ht * .6; if (B.cx > x0 - m && B.cx < x1 + m && B.cy > y0 - m && B.cy < y1 + m) { B._d = (B.cx - cx) * (B.cx - cx) + (B.cy - cy) * (B.cy - cy) - (B.t === 'deck' ? 1e7 : 0) + B.ht * 200; bl.push(B); } }
@@ -18810,7 +18851,7 @@ function cyBroStep(dt) { const B = CY.bro, pl = CY.pl; if (!B) return;
   else { B.a += cyWrap(Math.atan2(dy, dx) - B.a) * Math.min(1, dt * 3); }
   if (B.hop > 0) B.hop -= dt; }
 { const _ms4 = cyMisStep; cyMisStep = function (dt) { _ms4(dt); try { if (!CY.bro) cyBroInit(); cyBroStep(dt); const f = CY.stampFx; if (f && CY.t - f.t < .05) CY.bro.hop = .5; } catch (e) { } }; }
-{ const _dg4 = cyMisDrawGround; cyMisDrawGround = function (g, V) { _dg4(g, V); const B = CY.bro; if (!B || B.in) return; const d = DEF(cyBroId()); if (!d) return; cyKidDraw(g, B.x, B.y, B.a, { shirt: d.shirt, hair: d.hair, skin: d.skin, shoes: d.shoes || d.skin2, __dib: typeof dibEl === 'function' ? dibEl('pj_' + cyBroId()) : null }, B.walk, 1.16, Math.max(0, Math.sin(Math.max(0, B.hop) / .5 * Math.PI)) * .6); }; }
+{ const _dg4 = cyMisDrawGround; cyMisDrawGround = function (g, V) { _dg4(g, V); const B = CY.bro; if (!B || B.in) return; const d = DEF(cyBroId()); if (!d) return; cyKidDraw(g, B.x, B.y, B.a, { ...d, shoes: d.shoes || d.skin2, __dib: typeof dibEl === 'function' ? dibEl('pj_' + cyBroId()) : null }, B.walk, 1.16, Math.max(0, Math.sin(Math.max(0, B.hop) / .5 * Math.PI)) * .6); }; }
 
 /* ---------- día y noche con la hora real ---------- */
 function cyDark() { if (CY.forceH != null) { var h = CY.forceH; } else { const n = new Date(); var h = n.getHours() + n.getMinutes() / 60; } const M = .44;
@@ -18836,14 +18877,14 @@ function cyNight(g, V) { const dk = cyDark(); if (dk <= .01) return; const t = C
    Se puede saltar, y se repite desde el mapa grande. */
 const CYT = { on: false, i: 0 };
 const CYT_STEPS = [
-  { t: 'Camina', s: 'Arrastra el dedo <b>hacia arriba</b> para caminar y <b>a los lados</b> para girar.', hand: 'joy' },
+  { t: 'Camina', s: 'Pon el dedo a la izquierda y arrástralo hacia donde quieras ir.', hand: 'joy' },
   { t: 'Corre', s: 'Camina y mantén apretado <b>Correr</b>.', hi: '#cyB' },
   { t: 'Busca un carro', s: 'Sigue la flecha amarilla hasta el carro azul.', go: 'car' },
   { t: 'Súbete', s: 'Toca el botón amarillo.', hi: '#cyA', go: 'car' },
-  { t: 'Maneja', s: '<b>Arriba</b> acelera, <b>a los lados</b> giras el timón y <b>abajo</b> frenas.', hand: 'joy' },
+  { t: 'Maneja', s: 'Mantén apretado <b>Acelerar</b> y gira el <b>timón</b> arrastrándolo a los lados.', hi: '#cyAcc' },
   { t: 'Pita', s: 'Toca <b>Pito</b>.', hi: '#cyH' },
   { t: 'Gasolina', s: 'Manejar gasta gasolina. Se llena en las bombas rojas, con monedas.', hi: '#cyGas', ok: 1 },
-  { t: 'Bájate', s: 'Frena y toca <b>Bajar</b>.', hi: '#cyA' },
+  { t: 'Bájate', s: 'Aprieta <b>Frenar</b> y toca <b>Bajar</b>.', hi: '#cyA' },
   { t: 'El mapa', s: 'Toca el mapa.', hi: '#cyMiniB' },
   { t: 'Vecinos con trabajo', s: 'Los círculos naranjas con <b>!</b> son vecinos con misiones. Toca <b>Cerrar</b>.', hi: '#cyMapX' },
   { t: 'Tu primera misión', s: 'Sigue la flecha y háblale al vecino del <b>!</b>.', go: 'npc' },
@@ -19085,6 +19126,56 @@ CY.GASPX = 450; /* v317: la gasolina dura 3 veces más (antes 150: unos 50 s a t
     if (Math.abs(steer) > .15) { pl.a = cyWrap(pl.a + steer * 3.4 * dt); pl.walk += dt * 4; }
     if (Math.abs(thr) > .15) { const a = pl.a, k = thr > 0 ? thr : thr * .6; _wk19.call(this, Math.cos(a) * k, Math.sin(a) * k, Math.abs(thr), dt); pl.a = a; }
     else _wk19.call(this, 0, 0, 0, dt); }; }
+
+/* ===== v320: CONTROLES DE LA CIUDAD EN EL IPAD =====
+   · Caminando: el muñeco va hacia donde se mueve el joystick (como antes).
+   · En el carro cambia el control: a la izquierda, pedales (Acelerar y Frenar / reversa);
+     a la derecha, un timón redondo que se gira arrastrando a la izquierda o a la derecha
+     (o, si se prefiere, dos botones ◀ ▶; se elige en el mapa grande). Con teclado sigue W A S D. */
+CY.ped = { acc: false, brk: false }; CY.whl = 0;
+/* caminar siempre hacia donde señala el joystick */
+{ const _wk20 = cyWalk; cyWalk = function () { const f = CY.walkRel; CY.walkRel = false; return _wk20.apply(this, arguments); }; }
+function cyWalkDirect() { try { if (S.city) S.city.walkDir = 1; } catch (e) { } }
+/* el carro: con pedales y timón el control es siempre desde el puesto del conductor */
+{ const _rel20 = cyDrvRel; cyDrvRel = function () { return CY.pl && CY.pl.car ? true : false; }; }
+{ const _dv20 = cyDrive; cyDrive = function (c, sx, sy, mag, dt) {
+    const K = CY.keys || {}, kb = K.l || K.r || K.u || K.d;
+    if (!kb && CY.pl.car === c) { sx = CY.whl; sy = CY.ped.brk ? 1 : CY.ped.acc ? -1 : 0; mag = Math.max(Math.abs(sx), Math.abs(sy)); }
+    return _dv20.call(this, c, sx, sy, mag, dt); }; }
+function cyCarHudMount() {
+  if (CY.el.querySelector('#cyPed')) return;
+  CY.el.insertAdjacentHTML('beforeend', `<div id="cyPed" hidden><button id="cyBrk"><span>▼</span>Frenar</button><button id="cyAcc"><span>▲</span>Acelerar</button></div>
+    <div id="cyWheel" hidden><svg viewBox="-100 -100 200 200"><circle r="86" fill="none" stroke="#14142a" stroke-width="26"/><circle r="86" fill="none" stroke="#3b3a3c" stroke-width="18"/>
+      <path d="M-80 -10 L-24 -6 L-14 24 L14 24 L24 -6 L80 -10" fill="none" stroke="#14142a" stroke-width="20" stroke-linejoin="round"/><path d="M-80 -10 L-24 -6 L-14 24 L14 24 L24 -6 L80 -10" fill="none" stroke="#5b5a5c" stroke-width="12" stroke-linejoin="round"/>
+      <path d="M0 24 L0 80" stroke="#14142a" stroke-width="20"/><path d="M0 24 L0 80" stroke="#5b5a5c" stroke-width="12"/>
+      <circle r="26" fill="#ffd23f" stroke="#14142a" stroke-width="6"/><rect x="-7" y="-95" width="14" height="18" rx="4" fill="#e5483a" stroke="#14142a" stroke-width="4"/></svg><b>Timón</b></div>
+    <div id="cyArrs" hidden><button id="cyLft">◀</button><button id="cyRgt">▶</button></div>`);
+  const hold = (b, on, off) => { const dn = (e) => { e.preventDefault(); e.stopPropagation(); b.classList.add('dn'); on(); }, up = () => { b.classList.remove('dn'); off(); };
+    b.addEventListener('pointerdown', dn); b.addEventListener('pointerup', up); b.addEventListener('pointercancel', up); b.addEventListener('pointerleave', up); };
+  hold(CY.el.querySelector('#cyAcc'), () => CY.ped.acc = true, () => CY.ped.acc = false);
+  hold(CY.el.querySelector('#cyBrk'), () => CY.ped.brk = true, () => CY.ped.brk = false);
+  hold(CY.el.querySelector('#cyLft'), () => CY.whl = -1, () => { if (CY.whl < 0) CY.whl = 0; });
+  hold(CY.el.querySelector('#cyRgt'), () => CY.whl = 1, () => { if (CY.whl > 0) CY.whl = 0; });
+  const w = CY.el.querySelector('#cyWheel'), sv = w.querySelector('svg'); let wid = null, x0 = 0, b0 = 0;
+  const set = (v) => { CY.whl = cyClamp(v, -1, 1); sv.style.transform = `rotate(${CY.whl * 120}deg)`; };
+  w.addEventListener('pointerdown', (e) => { e.preventDefault(); e.stopPropagation(); wid = e.pointerId; x0 = e.clientX; b0 = CY.whl; sv.style.transition = 'none'; try { w.setPointerCapture(wid); } catch (_) { } });
+  w.addEventListener('pointermove', (e) => { if (e.pointerId === wid) set(b0 + (e.clientX - x0) / 85); });
+  const end = (e) => { if (e.pointerId !== wid) return; wid = null; sv.style.transition = 'transform .25s ease-out'; set(0); };
+  w.addEventListener('pointerup', end); w.addEventListener('pointercancel', end);
+  /* en el carro, tocar la pantalla no abre el joystick */
+  CY.el.addEventListener('pointerdown', (e) => { if (CY.pl && CY.pl.car && e.target === CY.cv) e.stopPropagation(); }, true);
+}
+function cyCarHudTick() { const inCar = !!(CY.pl && CY.pl.car) && CY.mapEl.hidden && !CY.dlg && !$('#modal').firstElementChild, btn = !!(S.city && S.city.steer === 'btn');
+  CY.el.classList.toggle('incar', inCar);
+  const p = CY.el.querySelector('#cyPed'), w = CY.el.querySelector('#cyWheel'), a = CY.el.querySelector('#cyArrs');
+  if (p) p.hidden = !inCar; if (w) w.hidden = !inCar || btn; if (a) a.hidden = !inCar || !btn;
+  if (!inCar && (CY.ped.acc || CY.ped.brk || CY.whl)) { CY.ped.acc = CY.ped.brk = false; CY.whl = 0; const sv = w && w.querySelector('svg'); if (sv) sv.style.transform = ''; } }
+{ const _ms20 = cyMisStep; cyMisStep = function (dt) { _ms20(dt); try { cyCarHudMount(); cyCarHudTick(); } catch (e) { reportErr(e); } }; }
+/* el botón del mapa ahora elige el volante: timón redondo o botones */
+cyDrvBtn = function () { const ml = CY.el && CY.el.querySelector('.cyml'); if (!ml) return; let b = ml.querySelector('#cyDrv');
+  if (!b) { const x = ml.querySelector('#cytAgain') || ml.querySelector('#cyMapX'); if (!x) return; x.insertAdjacentHTML('beforebegin', '<button id="cyDrv"></button>'); b = ml.querySelector('#cyDrv'); }
+  b.onclick = () => { sfx.tap && sfx.tap(); const C = S.city; C.steer = C.steer === 'btn' ? 'wheel' : 'btn'; save(); cyDrvBtn(); };
+  b.innerHTML = S.city && S.city.steer === 'btn' ? '🚗 Para girar: <b>botones ◀ ▶</b>' : '🚗 Para girar: <b>timón redondo</b>'; };
 
 /* ===== v287: MIS DIBUJOS =====
    Se sube la foto de una hoja con varios dibujos, se marca con el dedo un recuadro sobre cada uno
