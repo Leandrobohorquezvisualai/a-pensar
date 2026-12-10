@@ -2704,6 +2704,20 @@ body.aimc #game{cursor:crosshair}
 #cyArrs button{width:112px;height:112px;border-radius:24px;border:4px solid #14142a;background:#fbf6ec;color:#14142a;font:900 42px "Archivo Black",sans-serif;box-shadow:0 7px 0 rgba(20,20,42,.35);touch-action:none}
 #city.incar #cyBtns{bottom:calc(max(22px,env(safe-area-inset-bottom)) + 236px);right:max(22px,env(safe-area-inset-right));flex-direction:column;align-items:flex-end;gap:12px}
 #city.incar #cyBtns button{min-width:96px;height:84px!important;font-size:15px}
+/* v321: caminar con botones de girar y avanzar */
+#city.gtawalk #cyJoy{display:none!important}
+.cywk{position:absolute;bottom:max(26px,env(safe-area-inset-bottom));display:flex;gap:14px;align-items:flex-end}
+.cywk[hidden]{display:none}
+#cyWkL{left:max(24px,env(safe-area-inset-left));flex-direction:column-reverse;align-items:center;gap:12px}
+#cyWkR{right:max(24px,env(safe-area-inset-right))}
+.cywk button{width:108px;height:104px;border-radius:24px;border:4px solid #14142a;background:#fbf6ec;color:#14142a;font:900 40px/1 "Archivo Black",sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;box-shadow:0 7px 0 rgba(20,20,42,.35);touch-action:none;user-select:none;-webkit-user-select:none}
+.cywk button small{font:900 13px "Archivo Black",sans-serif}
+#cyWF{height:132px;background:#3f9a4a;color:#fbf8f1}
+#cyWB{height:84px;font-size:30px}
+.cywk button.dn{transform:translateY(5px);box-shadow:0 2px 0 rgba(20,20,42,.35);filter:brightness(1.12)}
+#city.gtawalk #cyBtns{bottom:calc(max(26px,env(safe-area-inset-bottom)) + 124px);right:max(24px,env(safe-area-inset-right))}
+#city.gtawalk #cyBtns button{height:92px;min-width:96px}
+#city.gtawalk #cyA{height:100px!important}
 
 </style>
 </head>
@@ -12910,7 +12924,7 @@ TOASTH.f = (t) => {
 };
 
 /* ===== actualización automática en cada cambio de pantalla o checkpoint ===== */
-const BUILD_ID = '320'; let updChk = 0, updBusy = false;
+const BUILD_ID = '321'; let updChk = 0, updBusy = false;
 window.autoUpd = async function (why) {
   if (updBusy || Date.now() - updChk < 15000 || location.protocol === 'file:' || BUILD_ID.indexOf('BUILD') >= 0) return; updChk = Date.now();
   try {
@@ -18877,7 +18891,7 @@ function cyNight(g, V) { const dk = cyDark(); if (dk <= .01) return; const t = C
    Se puede saltar, y se repite desde el mapa grande. */
 const CYT = { on: false, i: 0 };
 const CYT_STEPS = [
-  { t: 'Camina', s: 'Pon el dedo a la izquierda y arrástralo hacia donde quieras ir.', hand: 'joy' },
+  { t: 'Camina', s: 'Mantén <b>▲ Avanzar</b> para caminar y usa <b>↶ ↷</b> para girar.', hi: '#cyWF' },
   { t: 'Corre', s: 'Camina y mantén apretado <b>Correr</b>.', hi: '#cyB' },
   { t: 'Busca un carro', s: 'Sigue la flecha amarilla hasta el carro azul.', go: 'car' },
   { t: 'Súbete', s: 'Toca el botón amarillo.', hi: '#cyA', go: 'car' },
@@ -19176,6 +19190,42 @@ cyDrvBtn = function () { const ml = CY.el && CY.el.querySelector('.cyml'); if (!
   if (!b) { const x = ml.querySelector('#cytAgain') || ml.querySelector('#cyMapX'); if (!x) return; x.insertAdjacentHTML('beforebegin', '<button id="cyDrv"></button>'); b = ml.querySelector('#cyDrv'); }
   b.onclick = () => { sfx.tap && sfx.tap(); const C = S.city; C.steer = C.steer === 'btn' ? 'wheel' : 'btn'; save(); cyDrvBtn(); };
   b.innerHTML = S.city && S.city.steer === 'btn' ? '🚗 Para girar: <b>botones ◀ ▶</b>' : '🚗 Para girar: <b>timón redondo</b>'; };
+/* ===== v321: CAMINAR CON GIRO DESDE EL PERSONAJE (como los juegos de ciudad vistos desde arriba), mejor que en la v319 =====
+   En vez de un joystick que mezclaba girar y avanzar, botones separados como en el carro:
+   a la izquierda ▲ avanzar / ▼ retroceder; a la derecha ◀ ▶ girar. El giro arranca suave y se acelera si lo mantienes,
+   y un toque corto gira un poquito (para apuntar bien). Con teclado: W/S avanzan y retroceden, A/D giran.
+   En el mapa grande se puede volver al joystick. */
+CY.wk = { f: false, b: false, l: false, r: false }; CY.tv = 0;
+const cyWalkGTA = () => { try { return !(S.city && S.city.walk === 'joy'); } catch (e) { return true; } };
+{ const _wk21 = cyWalk; cyWalk = function (sx, sy, mag, dt) { if (!cyWalkGTA()) return _wk21.apply(this, arguments);
+    const pl = CY.pl, K = CY.keys || {}, W = CY.wk, f = W.f || K.u, b = W.b || K.d, turn = ((W.r || K.r) ? 1 : 0) - ((W.l || K.l) ? 1 : 0);
+    if (turn) { CY.tv = Math.min(4.4, (CY.tv || 1.6) + dt * 5); pl.a = cyWrap(pl.a + turn * CY.tv * dt); if (!f && !b) pl.walk += dt * 5; } else CY.tv = 0;
+    const thr = f && !b ? 1 : b && !f ? -.6 : 0;
+    if (thr) { const a = pl.a; _wk21.call(this, Math.cos(a) * thr, Math.sin(a) * thr, 1, dt); pl.a = a; } else _wk21.call(this, 0, 0, 0, dt); }; }
+function cyWalkHudMount() {
+  if (CY.el.querySelector('#cyWkL')) return;
+  CY.el.insertAdjacentHTML('beforeend', `<div id="cyWkL" class="cywk" hidden><button id="cyWF">▲<small>Avanzar</small></button><button id="cyWB">▼<small>Atrás</small></button></div>
+    <div id="cyWkR" class="cywk" hidden><button id="cyWL">↶<small>Girar</small></button><button id="cyWR">↷<small>Girar</small></button></div>`);
+  const W = CY.wk, hold = (id, k) => { const b = CY.el.querySelector(id), dn = (e) => { e.preventDefault(); e.stopPropagation(); b.classList.add('dn'); W[k] = true;
+        if ((k === 'l' || k === 'r') && CY.pl && !CY.pl.car) CY.pl.a = cyWrap(CY.pl.a + (k === 'r' ? .12 : -.12)); },
+      up = () => { b.classList.remove('dn'); W[k] = false; };
+    b.addEventListener('pointerdown', dn); b.addEventListener('pointerup', up); b.addEventListener('pointercancel', up); b.addEventListener('pointerleave', up); };
+  hold('#cyWF', 'f'); hold('#cyWB', 'b'); hold('#cyWL', 'l'); hold('#cyWR', 'r');
+  CY.el.addEventListener('pointerdown', (e) => { if (CY.pl && !CY.pl.car && cyWalkGTA() && e.target === CY.cv) e.stopPropagation(); }, true);
+}
+function cyWalkHudTick() { const free = CY.mapEl.hidden && !CY.dlg && !$('#modal').firstElementChild, on = !!(CY.pl && !CY.pl.car) && cyWalkGTA() && free;
+  CY.el.classList.toggle('gtawalk', on);
+  CY.el.querySelectorAll('.cywk').forEach(e => e.hidden = !on);
+  if (!on && (CY.wk.f || CY.wk.b || CY.wk.l || CY.wk.r)) { CY.wk.f = CY.wk.b = CY.wk.l = CY.wk.r = false; CY.el.querySelectorAll('.cywk .dn').forEach(e => e.classList.remove('dn')); } }
+{ const _ms21 = cyMisStep; cyMisStep = function (dt) { _ms21(dt); try { cyWalkHudMount(); cyWalkHudTick(); } catch (e) { reportErr(e); } }; }
+/* en el mapa grande: cómo caminar (botones de girar y avanzar, o joystick) */
+{ const _db21 = cyDrvBtn; cyDrvBtn = function () { _db21(); const ml = CY.el && CY.el.querySelector('.cyml'); if (!ml) return; let b = ml.querySelector('#cyWlk');
+    if (!b) { const x = ml.querySelector('#cyDrv'); if (!x) return; x.insertAdjacentHTML('afterend', '<button id="cyWlk"></button>'); b = ml.querySelector('#cyWlk');
+      b.onclick = () => { sfx.tap && sfx.tap(); const C = S.city; C.walk = cyWalkGTA() ? 'joy' : 'gta'; save(); cyDrvBtn(); }; }
+    b.innerHTML = cyWalkGTA() ? '🚶 Caminar: <b>girar y avanzar</b>' : '🚶 Caminar: <b>joystick</b>'; }; }
+/* flechita blanca delante del personaje: muestra hacia dónde va a caminar */
+{ const _kd21 = cyKidDraw; cyKidDraw = function (g, x, y, a) { const r = _kd21.apply(this, arguments);
+    try { if (CY.pl && !CY.pl.car && x === CY.pl.x && y === CY.pl.y && cyWalkGTA()) { g.save(); g.translate(x + Math.cos(a) * 38, y + Math.sin(a) * 38); g.rotate(a); g.fillStyle = 'rgba(255,255,255,.92)'; g.strokeStyle = 'rgba(20,20,42,.7)'; g.lineWidth = 2.5; g.beginPath(); g.moveTo(9, 0); g.lineTo(-5, -8); g.lineTo(-2, 0); g.lineTo(-5, 8); g.closePath(); g.fill(); g.stroke(); g.restore(); } } catch (e) { } return r; }; }
 
 /* ===== v287: MIS DIBUJOS =====
    Se sube la foto de una hoja con varios dibujos, se marca con el dedo un recuadro sobre cada uno
