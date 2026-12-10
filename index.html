@@ -12895,7 +12895,7 @@ TOASTH.f = (t) => {
 };
 
 /* ===== actualización automática en cada cambio de pantalla o checkpoint ===== */
-const BUILD_ID = '318'; let updChk = 0, updBusy = false;
+const BUILD_ID = '319'; let updChk = 0, updBusy = false;
 window.autoUpd = async function (why) {
   if (updBusy || Date.now() - updChk < 15000 || location.protocol === 'file:' || BUILD_ID.indexOf('BUILD') >= 0) return; updChk = Date.now();
   try {
@@ -18836,11 +18836,11 @@ function cyNight(g, V) { const dk = cyDark(); if (dk <= .01) return; const t = C
    Se puede saltar, y se repite desde el mapa grande. */
 const CYT = { on: false, i: 0 };
 const CYT_STEPS = [
-  { t: 'Camina', s: 'Pon el dedo a la izquierda y arrástralo.', hand: 'joy' },
+  { t: 'Camina', s: 'Arrastra el dedo <b>hacia arriba</b> para caminar y <b>a los lados</b> para girar.', hand: 'joy' },
   { t: 'Corre', s: 'Camina y mantén apretado <b>Correr</b>.', hi: '#cyB' },
   { t: 'Busca un carro', s: 'Sigue la flecha amarilla hasta el carro azul.', go: 'car' },
   { t: 'Súbete', s: 'Toca el botón amarillo.', hi: '#cyA', go: 'car' },
-  { t: 'Maneja', s: 'Arrastra el dedo hacia donde quieras ir.', hand: 'joy' },
+  { t: 'Maneja', s: '<b>Arriba</b> acelera, <b>a los lados</b> giras el timón y <b>abajo</b> frenas.', hand: 'joy' },
   { t: 'Pita', s: 'Toca <b>Pito</b>.', hi: '#cyH' },
   { t: 'Gasolina', s: 'Manejar gasta gasolina. Se llena en las bombas rojas, con monedas.', hi: '#cyGas', ok: 1 },
   { t: 'Bájate', s: 'Frena y toca <b>Bajar</b>.', hi: '#cyA' },
@@ -19025,7 +19025,7 @@ function cyPzEnd() { CY.pz = null; document.body.classList.remove('cypz'); }
    · «Hacia donde señalo» (la de siempre): el carro va hacia donde apunta el control.
    · «Como si fuera manejando»: izquierda/derecha gira el timón (desde el puesto del conductor),
      arriba acelera, abajo frena y luego va en reversa. */
-function cyDrvRel() { try { return S.city && S.city.drv === 'rel'; } catch (e) { return false; } }
+function cyDrvRel() { try { return !(S.city && S.city.drv === 'dir'); } catch (e) { return true; } }  /* v319: «como si fuera manejando» es la forma por defecto */
 { const _dv8 = cyDrive; cyDrive = function (c, sx, sy, mag, dt) {
     if (!cyDrvRel()) return _dv8.apply(this, arguments);
     const I = CY.in, steer = cyClamp(sx, -1, 1), thr = cyClamp(-sy, -1, 1); let b0 = I.brake, want = c.a, m = 0;
@@ -19036,9 +19036,9 @@ function cyDrvRel() { try { return S.city && S.city.drv === 'rel'; } catch (e) {
     I.brake = b0; return r; }; }
 function cyDrvBtn() { const ml = CY.el && CY.el.querySelector('.cyml'); if (!ml) return; let b = ml.querySelector('#cyDrv');
   if (!b) { const x = ml.querySelector('#cytAgain') || ml.querySelector('#cyMapX'); if (!x) return; x.insertAdjacentHTML('beforebegin', '<button id="cyDrv"></button>'); b = ml.querySelector('#cyDrv');
-    b.onclick = () => { sfx.tap && sfx.tap(); const C = S.city; C.drv = C.drv === 'rel' ? 'dir' : 'rel'; save(); cyDrvBtn();
-      cyBan(C.drv === 'rel' ? 'Manejo: como si fuera manejando' : 'Manejo: hacia donde señalo', C.drv === 'rel' ? 'Izquierda y derecha giran el timón. Arriba acelera, abajo frena y va en reversa.' : 'El carro va hacia donde apuntes con el control.', '#2f7cf6'); }; }
-  b.innerHTML = cyDrvRel() ? '🚗 Manejo: <b>como si fuera manejando</b>' : '🚗 Manejo: <b>hacia donde señalo</b>'; }
+    b.onclick = () => { sfx.tap && sfx.tap(); const C = S.city; C.drv = cyDrvRel() ? 'dir' : 'rel'; save(); cyDrvBtn();
+      cyBan(cyDrvRel() ? 'Control: desde el personaje' : 'Control: hacia donde señalo', cyDrvRel() ? 'Izquierda y derecha giran al personaje o el timón del carro. Arriba avanza, abajo frena o va en reversa.' : 'El personaje y el carro van hacia donde apuntes con el control.', '#2f7cf6'); }; }
+  b.innerHTML = cyDrvRel() ? '🕹️ Control: <b>desde el personaje</b>' : '🕹️ Control: <b>hacia donde señalo</b>'; }
 { const _mo8 = cyMapOpen; cyMapOpen = function () { const r = _mo8.apply(this, arguments); try { cyDrvBtn(); } catch (e) { } return r; }; }
 /* v309: aviso de gasolina baja y flecha a la bomba más cercana */
 function cyGasNear() { const pl = CY.pl; let b = null, bd = 1e12; for (const q of CY.gasSt || []) { const d = (q.x - pl.x) ** 2 + (q.y - pl.y) ** 2; if (d < bd) { bd = d; b = q; } } return b; }
@@ -19079,6 +19079,12 @@ function cyCanCar() { const pl = CY.pl; if (CY.myCar && CY.loans.includes(CY.myC
     try { if (CY.can && !CY.pl.car && x === CY.pl.x && y === CY.pl.y) { g.save(); g.translate(x, y); g.rotate(a); g.translate(4, 15); g.fillStyle = '#e5483a'; g.strokeStyle = '#14142a'; g.lineWidth = 2; g.beginPath(); g.roundRect(-7, -6, 14, 12, 2); g.fill(); g.stroke(); g.fillStyle = '#ffd23f'; g.fillRect(4, -8, 4, 4); g.strokeRect(4, -8, 4, 4); g.restore(); } } catch (e) { } return r; }; }
 { const _cc13 = cityClose; cityClose = function () { CY.can = false; return _cc13.apply(this, arguments); }; }
 CY.GASPX = 450; /* v317: la gasolina dura 3 veces más (antes 150: unos 50 s a toda velocidad; ahora unos 2 min y medio) */
+/* v319: caminar también desde el personaje: a los lados gira (su izquierda y su derecha), arriba camina hacia adelante, abajo retrocede */
+{ const _wk19 = cyWalk; cyWalk = function (sx, sy, mag, dt) { if (!cyDrvRel()) return _wk19.apply(this, arguments);
+    const pl = CY.pl, steer = cyClamp(sx, -1, 1), thr = cyClamp(-sy, -1, 1);
+    if (Math.abs(steer) > .15) { pl.a = cyWrap(pl.a + steer * 3.4 * dt); pl.walk += dt * 4; }
+    if (Math.abs(thr) > .15) { const a = pl.a, k = thr > 0 ? thr : thr * .6; _wk19.call(this, Math.cos(a) * k, Math.sin(a) * k, Math.abs(thr), dt); pl.a = a; }
+    else _wk19.call(this, 0, 0, 0, dt); }; }
 
 /* ===== v287: MIS DIBUJOS =====
    Se sube la foto de una hoja con varios dibujos, se marca con el dedo un recuadro sobre cada uno
